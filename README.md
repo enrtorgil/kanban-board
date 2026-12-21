@@ -1,173 +1,50 @@
-![Kanban Preview](public/img/readme/kanban-board-light-theme.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/img/readme/kanban-board-dark-theme.png">
+  <img src="public/img/readme/kanban-board-light-theme.png" alt="KanbanBoard" width="100%">
+</picture>
 
-Aplicación de gestión de proyectos tipo Kanban desarrollada en Laravel, orientada a organizar tareas de forma visual, flexible y escalable.
+Open-source, Jira-style kanban board. Plan projects in columns, track every task and keep your data yours: use it with an account, as a guest, or move whole projects between installations as JSON.
 
----
+## Features
 
-## Descripción general
+### Boards
 
-KanbanBoard es una aplicación web basada en un sistema de columnas que permite gestionar tareas dentro de proyectos de forma intuitiva.
+- One board per project, with task keys like `WEB-12`
+- Columns you can add, rename, reorder and color, with optional WIP limits and "done" columns that close tasks
+- Drag and drop with mouse or touch, quick add at the bottom of each column and a move menu on every card
+- Filters by text, assignee, type, priority and label, plus collapsible columns
+- Start from a basic or a software template, or load a sample project to look around
 
-A diferencia de otros sistemas cerrados, **no está limitado a una estructura fija**:  
-los estados (columnas) son completamente configurables, permitiendo adaptar el flujo de trabajo a cada proyecto.
+### Tasks
 
----
+- Types (task, story, bug, improvement) and five priority levels
+- Assignee, labels, start and due dates, estimate in points
+- Markdown descriptions and comments
+- Subtasks with progress
+- Full history of every change
 
-## Índice
+### Contacts
 
-- [Inicio](#inicio)
-- [Autenticación](#autenticación)
-- [Proyectos](#proyectos)
-- [Tareas](#tareas)
-  - [Estados y prioridades](#estados-y-prioridades)
-  - [Tablero Kanban](#tablero-kanban)
-  - [Vista de tarea](#vista-de-tarea)
-  - [Comentarios](#comentarios)
-  - [Adjuntos](#adjuntos)
-  - [Actividad](#actividad)
-- [Notificaciones](#notificaciones)
+- Tasks are assigned to contacts, not to user accounts, so the board works offline or for a team without logins
 
----
+### Accounts and data
 
-## Inicio
+- Sign up to keep your projects, or continue as a guest: guest sessions are removed after 24 hours without activity, and can be turned into an account at any time
+- Import and export one or all projects as JSON, with columns, labels, contacts, tasks, subtasks and comments
+- Dashboard with open, done and overdue tasks, upcoming due dates and recent activity
+- Optional demo mode (`APP_DEMO=true`): one-click accounts and a nightly reset
 
-Vista principal de la aplicación.
+### Everywhere
 
-Permite acceder rápidamente a los proyectos y al sistema Kanban sin sobrecargar la interfaz.
-
----
-
-## Autenticación
-
-Sistema de autenticación estándar de Laravel:
-
-- Registro de usuarios  
-- Inicio de sesión mediante email  
-- Gestión de sesión  
-
----
-
-## Proyectos
-
-Los proyectos agrupan tareas y representan unidades independientes de trabajo.
-
-Cada proyecto permite:
-
-- Gestionar sus propias tareas  
-- Definir su flujo de trabajo  
-- Acceder a su tablero Kanban  
-
----
-
-## Tareas
-
-Las tareas representan el trabajo dentro de un proyecto.
-
-Incluyen:
-
-- Título  
-- Descripción  
-- Estado  
-- Prioridad  
-- Usuario asignado  
-- Fechas estimadas  
-
----
-
-### Estados y prioridades
-
-**Estados (columnas Kanban):**
-
-- Totalmente configurables  
-- Se pueden crear, editar y ordenar  
-- No existe límite de columnas  
-
-Esto permite adaptar el flujo a cualquier tipo de proyecto.
-
-**Prioridades:**
-
-- Baja  
-- Media  
-- Alta  
-
----
-
-### Tablero Kanban
-
-Vista principal de trabajo.
-
-Permite:
-
-- Visualizar tareas por estado  
-- Mover tareas entre columnas (drag & drop)  
-- Reordenar tareas dentro de una columna  
-- Crear tareas directamente en el tablero  
-- Acceder al detalle de cada tarea  
-
----
-
-### Vista de tarea
-
-Cada tarea dispone de una vista de detalle donde se puede:
-
-- Editar información  
-- Cambiar estado y prioridad  
-- Modificar fechas  
-- Ver información de creación y actualización  
-- Eliminar la tarea  
-
-Actúa como centro de gestión de la tarea.
-
----
-
-### Comentarios
-
-Sistema de comentarios por tarea:
-
-- Comunicación entre usuarios  
-- Texto simple  
-- Historial de mensajes  
-
----
-
-### Adjuntos
-
-Gestión de archivos en tareas:
-
-- Subida  
-- Descarga  
-- Eliminación  
-
-Implementado con **Spatie Media Library**.
-
----
-
-### Actividad
-
-Registro automático de cambios:
-
-- Cambios de estado  
-- Asignaciones  
-- Ediciones  
-
-Permite seguimiento completo de la tarea.
-
----
-
-## Notificaciones
-
-Notificaciones integradas en la interfaz:
-
-- Tareas asignadas al usuario  
-- Acceso rápido al listado  
-- Filtrado por estado  
+- Light and dark themes and 14 color palettes
+- English and Spanish
+- Admin panel to manage users and turn registration and guest access on or off
+- No external requests: fonts and assets are served locally
 
 ---
 
 <div align="center">
-  
-  **Built with ❤️ using Laravel, Blade & a dynamic JavaScript-driven UI**
-  
-  ⭐ If you find this project useful, consider starring the repository
-  
+
+**Built with ❤️ using Laravel**
+
 </div>
