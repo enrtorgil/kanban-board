@@ -249,7 +249,6 @@ return [
         'description_empty' => 'Añade una descripción...',
         'markdown' => 'Markdown',
         'markdown_hint' => 'Admite Markdown: **negrita**, _cursiva_, listas, `código` y enlaces.',
-        'type' => 'Tipo',
         'status' => 'Estado',
         'priority' => 'Prioridad',
         'assignee' => 'Responsable',
@@ -298,7 +297,6 @@ return [
             'status' => 'cambió el estado',
             'assignee' => 'cambió el responsable',
             'priority' => 'cambió la prioridad',
-            'type' => 'cambió el tipo',
             'title' => 'cambió el resumen',
             'description' => 'actualizó la descripción',
             'start_on' => 'cambió la fecha de inicio',
@@ -312,7 +310,6 @@ return [
             'status' => ':key cambió de estado',
             'assignee' => ':key cambió de responsable',
             'priority' => ':key cambió de prioridad',
-            'type' => ':key cambió de tipo',
             'title' => ':key cambió de nombre',
             'description' => 'Descripción de :key actualizada',
             'start_on' => ':key cambió su fecha de inicio',
@@ -330,11 +327,12 @@ return [
         'lowest' => 'Muy baja',
     ],
 
-    'type' => [
-        'task' => 'Tarea',
-        'story' => 'Historia',
-        'bug' => 'Error',
-        'improvement' => 'Mejora',
+    'datatable' => [
+        'info' => 'Mostrando :from-:to de :total',
+        'per_page' => 'Por página',
+        'pages' => 'Páginas',
+        'prev' => 'Anterior',
+        'next' => 'Siguiente',
     ],
 
     'contacts' => [

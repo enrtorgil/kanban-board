@@ -84,7 +84,6 @@ class ProjectExporter
                 'number' => $task->number,
                 'title' => $task->title,
                 'description' => $task->description,
-                'type' => $task->type->value,
                 'priority' => $task->priority->value,
                 'status' => $statusRefs[$task->status_id] ?? null,
                 'assignee' => $task->assignee_id ? ($contactRefs[$task->assignee_id] ?? null) : null,

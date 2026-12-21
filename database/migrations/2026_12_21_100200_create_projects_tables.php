@@ -58,7 +58,6 @@ return new class extends Migration
             $table->unsignedInteger('number');
             $table->string('title', 200);
             $table->text('description')->nullable();
-            $table->string('type', 12)->default('task');
             $table->string('priority', 10)->default('medium');
             $table->unsignedInteger('position')->default(0);
             $table->date('start_on')->nullable();

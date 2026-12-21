@@ -52,14 +52,13 @@
 
     // Filters
     const filters = document.querySelector('[data-board-filters]');
-    const state = { search: '', assignee: new Set(), type: new Set(), priority: new Set(), labels: new Set() };
+    const state = { search: '', assignee: new Set(), priority: new Set(), labels: new Set() };
 
-    const active = () => state.search !== '' || ['assignee', 'type', 'priority', 'labels'].some((k) => state[k].size > 0);
+    const active = () => state.search !== '' || ['assignee', 'priority', 'labels'].some((k) => state[k].size > 0);
 
     const matches = (card) => {
         if (state.search && !card.dataset.search.includes(state.search)) return false;
         if (state.assignee.size && !state.assignee.has(card.dataset.assignee)) return false;
-        if (state.type.size && !state.type.has(card.dataset.type)) return false;
         if (state.priority.size && !state.priority.has(card.dataset.priority)) return false;
         if (state.labels.size) {
             const labels = card.dataset.labels ? card.dataset.labels.split(',') : [];
@@ -118,7 +117,7 @@
         }
         if (event.target.closest('[data-filter-clear]')) {
             state.search = '';
-            ['assignee', 'type', 'priority', 'labels'].forEach((k) => state[k].clear());
+            ['assignee', 'priority', 'labels'].forEach((k) => state[k].clear());
             filters.querySelector('[data-filter-search]').value = '';
             filters.querySelectorAll('[data-filter]').forEach((box) => { box.checked = false; });
             filters.querySelectorAll('[data-filter-assignee]').forEach((a) => a.setAttribute('aria-pressed', 'false'));

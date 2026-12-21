@@ -174,7 +174,6 @@ return [
         'status_id' => 'status',
         'assignee_id' => 'assignee',
         'priority' => 'priority',
-        'type' => 'type',
         'labels' => 'labels',
         'estimate' => 'estimate',
         'body' => 'comment',

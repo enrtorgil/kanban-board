@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\Priority;
-use App\Enums\TaskType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -35,7 +34,6 @@ class Activity extends Model
 
         return match ($this->event) {
             'priority' => Priority::tryFrom($value)?->label() ?? $value,
-            'type' => TaskType::tryFrom($value)?->label() ?? $value,
             'start_on', 'due_on' => Carbon::parse($value)->isoFormat('ll'),
             default => $value,
         };

@@ -14,25 +14,6 @@
         </div>
 
         <div class="flex flex-col gap-4 px-5 py-4">
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="new-type" class="{{ $ui::LABEL }}">{{ __('app.tasks.type') }}</label>
-                    <select id="new-type" name="type" class="{{ $ui::INPUT }}">
-                        @foreach (\App\Enums\TaskType::cases() as $type)
-                            <option value="{{ $type->value }}" @selected(old('type', 'task') === $type->value)>{{ $type->label() }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="new-status" class="{{ $ui::LABEL }}">{{ __('app.tasks.status') }}</label>
-                    <select id="new-status" name="status_id" data-create-status class="{{ $ui::INPUT }}">
-                        @foreach ($project->statuses as $status)
-                            <option value="{{ $status->id }}" @selected((int) old('status_id') === $status->id)>{{ $status->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
             <div>
                 <label for="new-title" class="{{ $ui::LABEL }}">{{ __('app.tasks.title_field') }}</label>
                 <input id="new-title" name="title" type="text" value="{{ old('title') }}" required maxlength="200" autofocus class="{{ $ui::INPUT }}">
@@ -45,6 +26,22 @@
 
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
+                    <label for="new-status" class="{{ $ui::LABEL }}">{{ __('app.tasks.status') }}</label>
+                    <select id="new-status" name="status_id" data-create-status class="{{ $ui::INPUT }}">
+                        @foreach ($project->statuses as $status)
+                            <option value="{{ $status->id }}" @selected((int) old('status_id') === $status->id)>{{ $status->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="new-priority" class="{{ $ui::LABEL }}">{{ __('app.tasks.priority') }}</label>
+                    <select id="new-priority" name="priority" data-searchable class="{{ $ui::INPUT }}">
+                        @foreach (\App\Enums\Priority::cases() as $priority)
+                            <option value="{{ $priority->value }}" data-icon="{{ view('partials.priority-icon', ['priority' => $priority])->render() }}" @selected(old('priority', 'medium') === $priority->value)>{{ $priority->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
                     <label for="new-assignee" class="{{ $ui::LABEL }}">{{ __('app.tasks.assignee') }}</label>
                     <select id="new-assignee" name="assignee_id" data-searchable class="{{ $ui::INPUT }}">
                         <option value="">{{ __('app.tasks.unassigned') }}</option>
@@ -55,14 +52,6 @@
                     @if ($contacts->isEmpty())
                         <p class="{{ $ui::HINT }}">{!! __('app.tasks.no_contacts', ['link' => '<a href="'.e(route('contacts.create')).'" class="font-medium text-brand-600 hover:underline dark:text-brand-400">'.e(__('app.contacts.new')).'</a>']) !!}</p>
                     @endif
-                </div>
-                <div>
-                    <label for="new-priority" class="{{ $ui::LABEL }}">{{ __('app.tasks.priority') }}</label>
-                    <select id="new-priority" name="priority" class="{{ $ui::INPUT }}">
-                        @foreach (\App\Enums\Priority::cases() as $priority)
-                            <option value="{{ $priority->value }}" @selected(old('priority', 'medium') === $priority->value)>{{ $priority->label() }}</option>
-                        @endforeach
-                    </select>
                 </div>
                 <div>
                     <label for="new-start" class="{{ $ui::LABEL }}">{{ __('app.tasks.start_on') }}</label>

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Priority;
-use App\Enums\TaskType;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\Request;
@@ -20,7 +19,6 @@ class TaskController extends Controller
 
         $task = DB::transaction(function () use ($request, $project, $validated) {
             $task = new Task(collect($validated)->except('labels')->all());
-            $task->type ??= TaskType::Task;
             $task->priority ??= Priority::Medium;
             $task->project()->associate($project);
             $task->number = $project->takeNumber();
@@ -108,7 +106,6 @@ class TaskController extends Controller
             'title' => [$creating ? 'required' : 'sometimes', 'string', 'max:200'],
             'status_id' => [$creating ? 'required' : 'sometimes', 'integer', Rule::exists('statuses', 'id')->where('project_id', $project->id)],
             'description' => [$optional, 'nullable', 'string', 'max:20000'],
-            'type' => [$optional, Rule::enum(TaskType::class)],
             'priority' => [$optional, Rule::enum(Priority::class)],
             'assignee_id' => [$optional, 'nullable', 'integer', Rule::exists('contacts', 'id')->where('user_id', $request->user()->id)],
             'start_on' => [$optional, 'nullable', 'date'],

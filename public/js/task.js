@@ -17,7 +17,7 @@
             save({ [field.dataset.taskField]: value })
                 .then(() => {
                     previous = field.value;
-                    if (field.dataset.taskField === 'status_id' || field.dataset.taskField === 'type') window.location.reload();
+                    if (field.dataset.taskField === 'status_id') window.location.reload();
                 })
                 .catch(() => {
                     field.value = previous;

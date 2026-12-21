@@ -8,7 +8,6 @@
          data-search="{{ Str::lower($key.' '.$task->title) }}"
          data-assignee="{{ $task->assignee_id ?? 'none' }}"
          data-priority="{{ $task->priority->value }}"
-         data-type="{{ $task->type->value }}"
          data-labels="{{ $task->labels->pluck('id')->implode(',') }}"
          class="board-card group relative rounded-lg bg-white p-3 shadow-sm ring-1 ring-neutral-200 transition hover:ring-brand-300 dark:bg-neutral-800 dark:ring-white/5 dark:hover:ring-brand-500/40 {{ $done ? 'is-done' : '' }}">
     @if ($task->labels->isNotEmpty())
@@ -28,10 +27,7 @@
     </button>
 
     <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span class="flex shrink-0 items-center gap-1.5">
-            @include('partials.type-icon', ['type' => $task->type])
-            <span class="card-key whitespace-nowrap text-xs font-semibold text-neutral-500 dark:text-neutral-400">{{ $key }}</span>
-        </span>
+        <span class="card-key shrink-0 whitespace-nowrap text-xs font-semibold text-neutral-500 dark:text-neutral-400">{{ $key }}</span>
 
         <span class="ml-auto flex items-center gap-1.5 whitespace-nowrap">
             @if ($task->due_on)

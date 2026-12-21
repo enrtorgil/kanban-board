@@ -78,7 +78,6 @@
 
         @php
             $filterGroups = [
-                'type' => [__('app.tasks.type'), collect(\App\Enums\TaskType::cases())->map(fn ($c) => [$c->value, $c->label(), $c->color()])],
                 'priority' => [__('app.tasks.priority'), collect(\App\Enums\Priority::cases())->map(fn ($c) => [$c->value, $c->label(), $c->color()])],
             ];
             if ($project->labels->isNotEmpty()) {

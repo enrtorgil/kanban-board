@@ -249,7 +249,6 @@ return [
         'description_empty' => 'Add a description...',
         'markdown' => 'Markdown',
         'markdown_hint' => 'Markdown supported: **bold**, _italic_, lists, `code` and links.',
-        'type' => 'Type',
         'status' => 'Status',
         'priority' => 'Priority',
         'assignee' => 'Assignee',
@@ -298,7 +297,6 @@ return [
             'status' => 'changed the status',
             'assignee' => 'changed the assignee',
             'priority' => 'changed the priority',
-            'type' => 'changed the type',
             'title' => 'changed the summary',
             'description' => 'updated the description',
             'start_on' => 'changed the start date',
@@ -312,7 +310,6 @@ return [
             'status' => ':key changed status',
             'assignee' => ':key changed assignee',
             'priority' => ':key changed priority',
-            'type' => ':key changed type',
             'title' => ':key was renamed',
             'description' => ':key description updated',
             'start_on' => ':key start date changed',
@@ -330,11 +327,12 @@ return [
         'lowest' => 'Lowest',
     ],
 
-    'type' => [
-        'task' => 'Task',
-        'story' => 'Story',
-        'bug' => 'Bug',
-        'improvement' => 'Improvement',
+    'datatable' => [
+        'info' => 'Showing :from-:to of :total',
+        'per_page' => 'Per page',
+        'pages' => 'Pages',
+        'prev' => 'Previous',
+        'next' => 'Next',
     ],
 
     'contacts' => [

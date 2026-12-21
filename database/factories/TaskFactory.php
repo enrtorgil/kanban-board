@@ -15,7 +15,6 @@ class TaskFactory extends Factory
     {
         return [
             'title' => fake()->sentence(4),
-            'type' => 'task',
             'priority' => 'medium',
         ];
     }

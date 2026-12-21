@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\Priority;
-use App\Enums\TaskType;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +20,6 @@ class Task extends Model
         'status_id' => 'status',
         'assignee_id' => 'assignee',
         'priority' => 'priority',
-        'type' => 'type',
         'title' => 'title',
         'description' => 'description',
         'start_on' => 'start_on',
@@ -33,14 +31,13 @@ class Task extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'title', 'description', 'type', 'priority', 'status_id', 'assignee_id',
+        'title', 'description', 'priority', 'status_id', 'assignee_id',
         'start_on', 'due_on', 'estimate', 'position',
     ];
 
     protected function casts(): array
     {
         return [
-            'type' => TaskType::class,
             'priority' => Priority::class,
             'start_on' => 'date',
             'due_on' => 'date',
@@ -146,7 +143,6 @@ class Task extends Model
             'status_id' => Status::query()->whereKey($value)->value('name'),
             'assignee_id' => Contact::query()->whereKey($value)->value('name'),
             'priority' => ($value instanceof Priority ? $value : Priority::tryFrom($value))?->value,
-            'type' => ($value instanceof TaskType ? $value : TaskType::tryFrom($value))?->value,
             'start_on', 'due_on' => is_string($value) ? substr($value, 0, 10) : $value->format('Y-m-d'),
             default => (string) $value,
         };

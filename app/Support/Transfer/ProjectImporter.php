@@ -3,7 +3,6 @@
 namespace App\Support\Transfer;
 
 use App\Enums\Priority;
-use App\Enums\TaskType;
 use App\Models\Contact;
 use App\Models\Project;
 use App\Models\Task;
@@ -107,7 +106,6 @@ class ProjectImporter
             $t.'number' => ['nullable', 'integer', 'min:1'],
             $t.'title' => ['required', 'string', 'max:200'],
             $t.'description' => ['nullable', 'string', 'max:20000'],
-            $t.'type' => ['nullable', Rule::enum(TaskType::class)],
             $t.'priority' => ['nullable', Rule::enum(Priority::class)],
             $t.'status' => ['nullable', 'integer'],
             $t.'assignee' => ['nullable', 'integer'],
@@ -181,7 +179,6 @@ class ProjectImporter
             $task = new Task([
                 'title' => $row['title'],
                 'description' => $row['description'] ?? null,
-                'type' => $row['type'] ?? TaskType::Task->value,
                 'priority' => $row['priority'] ?? Priority::Medium->value,
                 'start_on' => self::date($row['start_on'] ?? null),
                 'due_on' => self::date($row['due_on'] ?? null),

@@ -23,7 +23,6 @@
         <div class="min-w-0 space-y-6">
             <div>
                 <div class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-                    @include('partials.type-icon', ['type' => $task->type])
                     <span class="font-semibold {{ $task->completed_at ? 'line-through' : '' }}">{{ $task->key() }}</span>
                     @if ($task->completed_at)
                         <span class="rounded bg-green-500/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">{{ __('app.statuses.done_badge') }}</span>
@@ -196,17 +195,7 @@
                         <dd>
                             <select id="field-priority" data-task-field="priority" data-searchable class="{{ $ui::INPUT }}">
                                 @foreach (\App\Enums\Priority::cases() as $priority)
-                                    <option value="{{ $priority->value }}" data-dot="{{ $priority->color() }}" @selected($task->priority === $priority)>{{ $priority->label() }}</option>
-                                @endforeach
-                            </select>
-                        </dd>
-                    </div>
-                    <div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3">
-                        <dt><label for="field-type" class="text-neutral-500 dark:text-neutral-400">{{ __('app.tasks.type') }}</label></dt>
-                        <dd>
-                            <select id="field-type" data-task-field="type" data-searchable class="{{ $ui::INPUT }}">
-                                @foreach (\App\Enums\TaskType::cases() as $type)
-                                    <option value="{{ $type->value }}" data-dot="{{ $type->color() }}" @selected($task->type === $type)>{{ $type->label() }}</option>
+                                    <option value="{{ $priority->value }}" data-icon="{{ view('partials.priority-icon', ['priority' => $priority])->render() }}" @selected($task->priority === $priority)>{{ $priority->label() }}</option>
                                 @endforeach
                             </select>
                         </dd>

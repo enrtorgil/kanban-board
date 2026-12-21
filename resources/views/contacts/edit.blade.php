@@ -42,7 +42,6 @@
             </h2>
             @forelse ($contact->tasks as $task)
                 <a href="{{ route('projects.tasks.show', [$task->project, $task]) }}" class="flex items-center gap-3 border-b border-neutral-100 px-5 py-3 transition last:border-0 hover:bg-neutral-50 dark:border-white/5 dark:hover:bg-white/5">
-                    @include('partials.type-icon', ['type' => $task->type])
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{{ $task->title }}</span>
                         <span class="flex items-center gap-1.5 truncate text-xs text-neutral-500 dark:text-neutral-400">

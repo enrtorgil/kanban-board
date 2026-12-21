@@ -174,7 +174,6 @@ return [
         'status_id' => 'estado',
         'assignee_id' => 'responsable',
         'priority' => 'prioridad',
-        'type' => 'tipo',
         'labels' => 'etiquetas',
         'estimate' => 'estimación',
         'body' => 'comentario',
