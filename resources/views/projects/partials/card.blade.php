@@ -20,7 +20,7 @@
     @endif
 
     <a href="{{ route('projects.tasks.show', [$project, $task]) }}" draggable="false"
-       class="block pr-6 text-sm leading-snug text-neutral-800 [overflow-wrap:anywhere] hover:underline focus:outline-none focus-visible:underline dark:text-neutral-100">{{ $task->title }}</a>
+       class="block pr-6 text-sm leading-snug text-neutral-800 [overflow-wrap:anywhere] transition-colors hover:text-brand-600 focus:outline-none focus-visible:text-brand-600 dark:text-neutral-100 dark:hover:text-brand-400 dark:focus-visible:text-brand-400">{{ $task->title }}</a>
 
     <button type="button" data-card-menu aria-label="{{ __('app.common.actions') }}" aria-haspopup="menu"
             class="card-menu-btn absolute right-1.5 top-1.5 rounded-md p-1 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white">

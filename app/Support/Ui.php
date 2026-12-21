@@ -23,6 +23,8 @@ class Ui
 
     public const BTN_DANGER = self::BTN.' bg-red-600 text-white shadow-sm hover:bg-red-500';
 
+    public const BTN_DANGER_OUTLINE = self::BTN.' text-red-600 ring-1 ring-inset ring-red-300 hover:bg-red-50 dark:text-red-400 dark:ring-red-500/30 dark:hover:bg-red-500/10';
+
     public const BTN_GHOST = 'inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white';
 
     public const MENU = 'absolute z-50 mt-1.5 hidden min-w-48 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-neutral-900';

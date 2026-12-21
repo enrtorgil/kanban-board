@@ -117,7 +117,7 @@
          class="board -mx-4 mt-4 flex items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         @foreach ($project->statuses as $status)
             <section data-column="{{ $status->id }}" data-wip="{{ $status->wip_limit }}" data-done="{{ $status->is_done ? 1 : 0 }}"
-                     class="board-column flex w-[17.5rem] shrink-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
+                     class="board-column flex min-w-60 max-w-96 flex-1 basis-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
                 <header class="flex items-center gap-2 px-3 pb-2 pt-3">
                     <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
                     <h2 class="column-name min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300" title="{{ $status->description ?: $status->name }}">{{ $status->name }}</h2>
@@ -156,9 +156,9 @@
             </section>
         @endforeach
 
-        <a href="{{ route('projects.edit', $project) }}" class="flex h-12 w-48 shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-neutral-300 text-sm font-medium text-neutral-500 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/10 dark:text-neutral-400 dark:hover:border-brand-500/50 dark:hover:text-brand-400">
-            @include('partials.icon', ['name' => 'plus'])
-            {{ __('app.statuses.add') }}
+        <a href="{{ route('projects.edit', $project) }}" title="{{ __('app.statuses.add') }}" aria-label="{{ __('app.statuses.add') }}"
+           class="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-dashed border-neutral-300 text-neutral-500 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/10 dark:text-neutral-400 dark:hover:border-brand-500/50 dark:hover:text-brand-400">
+            @include('partials.icon', ['name' => 'plus', 'class' => 'size-5'])
         </a>
     </div>
 

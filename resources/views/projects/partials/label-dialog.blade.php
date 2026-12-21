@@ -16,7 +16,7 @@
 
         <div class="flex items-center justify-between gap-2 pt-1">
             @if ($label->exists)
-                <button type="submit" form="{{ $dialogId }}-delete" class="{{ $ui::BTN_GHOST }} text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10">
+                <button type="submit" form="{{ $dialogId }}-delete" class="{{ $ui::BTN_DANGER_OUTLINE }}">
                     @include('partials.icon', ['name' => 'trash'])
                     {{ __('app.common.delete') }}
                 </button>

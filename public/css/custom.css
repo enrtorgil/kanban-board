@@ -8,6 +8,106 @@ html.dark {
     color-scheme: dark;
 }
 
+/* ═══════════════════════ BRAND ═══════════════════════ */
+
+.brand {
+    display: inline-flex;
+    align-items: baseline;
+}
+
+.brand-board {
+    width: 0;
+    height: 0.7em;
+    margin-left: 0;
+    overflow: visible;
+    transition: width 0.3s ease, margin-left 0.3s ease;
+}
+
+.brand-col {
+    fill: var(--color-brand-200);
+    transform-box: fill-box;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+}
+
+html.dark .brand-col {
+    fill: color-mix(in srgb, var(--color-brand-400) 30%, #171717);
+}
+
+.brand-card {
+    fill: var(--color-brand-600);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+html.dark .brand-card {
+    fill: var(--color-brand-400);
+}
+
+.brand:hover .brand-board {
+    width: 0.98em;
+    margin-left: 0.3em;
+}
+
+.brand:hover .brand-col {
+    transform: scaleY(1);
+    transition: transform 0.25s 0.1s ease-out;
+}
+
+.brand:hover .brand-col:nth-child(2) {
+    transition-delay: 0.16s;
+}
+
+.brand:hover .brand-col:nth-child(3) {
+    transition-delay: 0.22s;
+}
+
+.brand:hover .brand-card {
+    animation: brand-hop 1.4s 0.35s both;
+}
+
+@keyframes brand-hop {
+    0% {
+        opacity: 0;
+        transform: translate(0, 7.5px) scale(0.6);
+        animation-timing-function: ease-out;
+    }
+    12% {
+        opacity: 1;
+        transform: translate(0, 7.5px);
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    38% {
+        opacity: 1;
+        transform: translate(10px, 14px);
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    62% {
+        opacity: 1;
+        transform: translate(10px, 1px);
+        animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    88%, 100% {
+        opacity: 1;
+        transform: translate(20px, 7.5px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand-board,
+    .brand-col {
+        transition: none;
+    }
+
+    .brand:hover .brand-card {
+        animation: none;
+        opacity: 1;
+        transform: translate(20px, 7.5px);
+    }
+}
+
 /* ═══════════════════════ LOGIN ILLUSTRATION ═══════════════════════ */
 
 .login-art .art-card {
@@ -412,7 +512,6 @@ input[type='search']::-webkit-search-cancel-button {
 
 .board-column {
     max-height: max(22rem, calc(100dvh - var(--board-top, 16rem) - 1.25rem));
-    transition: width 0.2s ease;
 }
 
 .column-cards {
@@ -434,7 +533,8 @@ input[type='search']::-webkit-search-cancel-button {
 }
 
 .board-column.is-collapsed {
-    width: 2.75rem;
+    flex: 0 0 2.75rem;
+    min-width: 0;
     cursor: pointer;
 }
 
