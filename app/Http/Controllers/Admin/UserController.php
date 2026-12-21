@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Demo;
 use App\Support\Guests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -61,5 +63,9 @@ class UserController extends Controller
     private function guardSelf(Request $request, User $user): void
     {
         abort_if($user->is($request->user()) || $user->is_guest, 403);
+
+        if (Demo::protects($user)) {
+            throw ValidationException::withMessages(['user' => __('app.demo.locked')]);
+        }
     }
 }

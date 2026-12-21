@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\SetLocale;
 use App\Models\Setting;
 use App\Support\BrandPalette;
+use App\Support\Demo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -44,6 +45,10 @@ class SettingsController extends Controller
 
     public function instance(Request $request): RedirectResponse
     {
+        if (Demo::enabled()) {
+            return redirect()->route('settings.edit')->with('error', __('app.demo.instance_locked'));
+        }
+
         $validated = $request->validate([
             'default_palette' => ['required', Rule::in(array_keys(BrandPalette::PALETTES))],
         ]);

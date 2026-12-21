@@ -33,6 +33,23 @@
         <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.login') }}</button>
     </form>
 
+    @if (\App\Support\Demo::enabled())
+        <div class="mt-6 rounded-xl border border-brand-200 bg-brand-50/60 p-4 dark:border-brand-400/20 dark:bg-brand-400/5">
+            <p class="text-sm font-semibold text-neutral-900 dark:text-white">{{ __('app.demo.access_title') }}</p>
+            <p class="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">{{ __('app.demo.access_hint') }}</p>
+            <div class="mt-3 grid grid-cols-2 gap-2">
+                @foreach (\App\Support\Demo::ACCOUNTS as $role => $account)
+                    <form method="POST" action="{{ route('login.attempt') }}">
+                        @csrf
+                        <input type="hidden" name="email" value="{{ $account['email'] }}">
+                        <input type="hidden" name="password" value="{{ $account['password'] }}">
+                        <button type="submit" class="{{ $ui::BTN_SECONDARY }} w-full">{{ __('app.users.role_'.$role) }}</button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     @if ($guests)
         <div class="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
             <span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>{{ __('app.auth.or') }}<span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>

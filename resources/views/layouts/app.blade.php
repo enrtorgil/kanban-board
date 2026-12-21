@@ -11,6 +11,8 @@
 
 <body class="min-h-screen bg-neutral-100 text-neutral-800 antialiased dark:bg-neutral-950 dark:text-neutral-200">
 
+@include('partials.demo-banner')
+
 <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-sm dark:bg-black/60 lg:hidden"></div>
 
 <aside id="sidebar"

@@ -3,27 +3,31 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Support\Demo;
 use App\Support\SampleProject;
 use Illuminate\Database\Seeder;
 
-/** Local data only: elsewhere the first account that registers becomes the administrator. */
+/** Local and demo data only: elsewhere the first account that registers becomes the administrator. */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local')) {
+        if (! app()->environment('local') && ! Demo::enabled()) {
             return;
         }
 
-        $admin = User::query()->firstOrCreate(
-            ['email' => 'superadmin@kanban.test'],
-            ['name' => 'Superadmin', 'password' => 'superadmin1234', 'locale' => 'es'],
-        );
-        $admin->syncRoles([User::ROLE_SUPERADMIN]);
+        app()->setLocale('es');
 
-        if ($admin->projects()->doesntExist()) {
-            app()->setLocale('es');
-            SampleProject::create($admin);
+        foreach (Demo::ACCOUNTS as $role => $account) {
+            $user = User::query()->firstOrCreate(
+                ['email' => $account['email']],
+                ['name' => $account['name'], 'password' => $account['password'], 'locale' => 'es'],
+            );
+            $user->syncRoles([$role]);
+
+            if ($user->projects()->doesntExist()) {
+                SampleProject::create($user);
+            }
         }
     }
 }

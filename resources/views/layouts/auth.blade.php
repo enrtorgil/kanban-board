@@ -6,6 +6,8 @@
 
 <body class="min-h-screen bg-brand-100 text-neutral-800 antialiased dark:bg-neutral-950 dark:text-neutral-100">
 
+@include('partials.demo-banner')
+
 <div class="fixed inset-0 hidden lg:block" aria-hidden="true">
     <div class="absolute inset-y-0 left-0 w-1/2 bg-brand-100 dark:bg-neutral-950"></div>
     <div class="absolute inset-y-0 right-0 w-1/2 bg-brand-500 dark:bg-brand-950"></div>

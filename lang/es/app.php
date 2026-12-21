@@ -443,6 +443,14 @@ return [
         'invalid_format' => 'El archivo no es una exportación de KanbanBoard.',
     ],
 
+    'demo' => [
+        'banner' => 'Demo: los datos se reinician cada noche.',
+        'access_title' => 'Acceso a la demo',
+        'access_hint' => 'Entra con un clic con cualquiera de las dos cuentas.',
+        'locked' => 'En la demo no se puede cambiar el email, la contraseña ni el estado de estas cuentas.',
+        'instance_locked' => 'En la demo los ajustes de la instalación están bloqueados.',
+    ],
+
     'errors' => [
         'go_back' => 'Ir al inicio',
         '403_title' => 'Sin permiso',

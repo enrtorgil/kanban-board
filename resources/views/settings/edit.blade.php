@@ -87,7 +87,7 @@
                     @method('PUT')
                     <div>
                         <h2 class="text-base font-semibold text-neutral-900 dark:text-white">{{ __('app.settings.instance') }}</h2>
-                        <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.settings.instance_hint') }}</p>
+                        <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{{ \App\Support\Demo::enabled() ? __('app.demo.instance_locked') : __('app.settings.instance_hint') }}</p>
                     </div>
                     <div class="space-y-1">
                         @include('partials.toggle', ['name' => 'allow_registration', 'checked' => $instance['allow_registration'], 'label' => __('app.settings.allow_registration')])
@@ -107,7 +107,7 @@
                         <p class="{{ $ui::HINT }}">{{ __('app.settings.default_palette_hint') }}</p>
                     </div>
                     <div class="flex justify-end">
-                        <button type="submit" class="{{ $ui::BTN_PRIMARY }}">{{ __('app.common.save') }}</button>
+                        <button type="submit" class="{{ $ui::BTN_PRIMARY }} disabled:cursor-not-allowed disabled:opacity-50" @disabled(\App\Support\Demo::enabled())>{{ __('app.common.save') }}</button>
                     </div>
                 </form>
             @endif
