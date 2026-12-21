@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Colors;
+use App\Support\ContactPhoto;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -101,6 +102,7 @@ class ProjectImporter
             $p.'contacts.*.role' => ['nullable', 'string', 'max:120'],
             $p.'contacts.*.color' => ['nullable', 'string', 'max:7'],
             $p.'contacts.*.notes' => ['nullable', 'string', 'max:5000'],
+            $p.'contacts.*.photo' => ['nullable', 'string', 'max:1000000'],
             $p.'tasks' => ['nullable', 'array', 'max:2000'],
             $t.'number' => ['nullable', 'integer', 'min:1'],
             $t.'title' => ['required', 'string', 'max:200'],
@@ -250,6 +252,10 @@ class ProjectImporter
                     'notes' => $row['notes'] ?? null,
                 ]);
                 $existing->push($contact);
+            }
+
+            if (! $contact->photo && filled($row['photo'] ?? null)) {
+                ContactPhoto::fromDataUri($contact, $row['photo']);
             }
 
             $map[$row['ref']] = $contact;

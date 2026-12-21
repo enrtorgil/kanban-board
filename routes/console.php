@@ -5,6 +5,7 @@ use App\Support\Guests;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Storage;
 
 Artisan::command('guests:prune {--hours=24 : Inactivity before a guest is deleted}', function () {
     $count = Guests::prune(max(1, (int) $this->option('hours')));
@@ -20,6 +21,7 @@ Artisan::command('demo:reset', function () {
     }
 
     $this->call('migrate:fresh', ['--seed' => true, '--force' => true]);
+    Storage::disk('local')->deleteDirectory('contacts');
     Cache::flush();
 
     return 0;

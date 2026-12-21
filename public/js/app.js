@@ -109,6 +109,25 @@ document.addEventListener('input', (event) => {
     document.querySelector(`[data-list-empty="${name}"]`)?.classList.toggle('hidden', visible > 0);
 });
 
+// Contact photo: preview the chosen file before saving
+document.querySelectorAll('[data-photo-field]').forEach((field) => {
+    const input = field.querySelector('[data-photo-input]');
+    const preview = field.querySelector('[data-photo-preview]');
+    input.addEventListener('change', () => {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            const img = document.createElement('img');
+            img.src = reader.result;
+            img.alt = '';
+            img.className = 'size-16 rounded-full object-cover ring-2 ring-white dark:ring-neutral-900';
+            preview.replaceChildren(img);
+        });
+        reader.readAsDataURL(file);
+    });
+});
+
 // Off-canvas sidebar on mobile
 document.addEventListener('click', (event) => {
     const sidebar = document.getElementById('sidebar');

@@ -62,6 +62,7 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
     Route::middleware('can:manage,contact')->group(function () {
         Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+        Route::get('/contacts/{contact}/photo', [ContactController::class, 'photo'])->name('contacts.photo');
         Route::put('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
         Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
     });

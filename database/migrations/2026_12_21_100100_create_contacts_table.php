@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('phone', 40)->nullable();
             $table->string('role', 120)->nullable();
             $table->string('color', 7);
+            $table->string('photo')->nullable();
             $table->text('notes')->nullable();
             $table->timestamps();
 

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Contact extends Model
 {
@@ -18,6 +19,16 @@ class Contact extends Model
      */
     protected $fillable = ['name', 'email', 'phone', 'role', 'color', 'notes'];
 
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['photo' => null];
+
+    protected static function booted(): void
+    {
+        static::deleted(fn (Contact $contact) => $contact->photo && Storage::disk('local')->delete($contact->photo));
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -26,6 +37,12 @@ class Contact extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class, 'assignee_id');
+    }
+
+    /** The file name changes with every upload, so browsers can cache each version for good. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo ? route('contacts.photo', ['contact' => $this, 'v' => pathinfo($this->photo, PATHINFO_FILENAME)]) : null;
     }
 
     public function initials(): string

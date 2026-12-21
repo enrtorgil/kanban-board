@@ -10,7 +10,7 @@
 
 @section('content')
     <div class="flex items-center gap-4">
-        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'class' => 'size-14', 'text' => 'text-lg'])
+        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-14', 'text' => 'text-lg'])
         <div class="min-w-0">
             <h1 class="truncate text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">{{ $contact->name }}</h1>
             @if ($contact->role)
@@ -20,7 +20,7 @@
     </div>
 
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <form method="POST" action="{{ route('contacts.update', $contact) }}" class="{{ $ui::CARD }} flex flex-col gap-5 sm:p-6">
+        <form method="POST" action="{{ route('contacts.update', $contact) }}" enctype="multipart/form-data" class="{{ $ui::CARD }} flex flex-col gap-5 sm:p-6">
             @csrf
             @method('PUT')
             @include('contacts.partials.form')

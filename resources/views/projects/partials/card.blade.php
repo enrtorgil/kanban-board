@@ -59,7 +59,7 @@
             @endif
             @include('partials.priority-icon', ['priority' => $task->priority])
             @if ($task->assignee)
-                @include('partials.avatar', ['name' => $task->assignee->name, 'color' => $task->assignee->color, 'class' => 'size-6', 'text' => 'text-[10px]', 'title' => $task->assignee->name])
+                @include('partials.avatar', ['name' => $task->assignee->name, 'color' => $task->assignee->color, 'photo' => $task->assignee->photoUrl(), 'class' => 'size-6', 'text' => 'text-[10px]', 'title' => $task->assignee->name])
             @else
                 <span class="grid size-6 place-items-center rounded-full bg-neutral-100 text-neutral-400 dark:bg-white/5 dark:text-neutral-500" title="{{ __('app.tasks.unassigned') }}">
                     @include('partials.icon', ['name' => 'user', 'class' => 'size-3.5'])

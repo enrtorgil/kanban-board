@@ -55,7 +55,7 @@
             <div class="flex items-center -space-x-1.5 pl-1">
                 @foreach ($assignees as $contact)
                     <button type="button" data-filter-assignee="{{ $contact->id }}" aria-pressed="false" class="filter-avatar rounded-full transition hover:z-10 hover:-translate-y-0.5" title="{{ $contact->name }}">
-                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'class' => 'size-8', 'text' => 'text-[11px]'])
+                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-8', 'text' => 'text-[11px]'])
                     </button>
                 @endforeach
                 @if ($hasUnassigned)
