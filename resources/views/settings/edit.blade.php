@@ -50,15 +50,6 @@
                     </div>
                 </div>
 
-                <div class="border-t border-neutral-100 pt-5 dark:border-white/5">
-                    <label for="locale" class="{{ $ui::LABEL }}">{{ __('app.settings.language') }}</label>
-                    <select id="locale" name="locale" class="{{ $ui::INPUT }} max-w-xs">
-                        @foreach ($languages as $code => $name)
-                            <option value="{{ $code }}" @selected(old('locale', $user->locale ?: app()->getLocale()) === $code)>{{ $name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
                 <div class="flex justify-end">
                     <button type="submit" class="{{ $ui::BTN_PRIMARY }}">{{ __('app.common.save') }}</button>
                 </div>
@@ -80,6 +71,23 @@
                     </button>
                 </div>
             </section>
+
+            <form method="POST" action="{{ route('settings.update') }}" class="{{ $ui::CARD }} sm:p-6">
+                @csrf
+                @method('PUT')
+                <h2 class="text-base font-semibold text-neutral-900 dark:text-white">
+                    <label for="locale">{{ __('app.settings.language') }}</label>
+                </h2>
+                <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.settings.language_hint') }}</p>
+                <div class="mt-4 flex gap-2">
+                    <select id="locale" name="locale" class="{{ $ui::INPUT }}">
+                        @foreach ($languages as $code => $name)
+                            <option value="{{ $code }}" @selected(old('locale', $user->locale ?: app()->getLocale()) === $code)>{{ $name }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="{{ $ui::BTN_PRIMARY }} shrink-0">{{ __('app.common.save') }}</button>
+                </div>
+            </form>
 
             @if ($user->isSuperadmin())
                 <form method="POST" action="{{ route('settings.instance') }}" class="{{ $ui::CARD }} flex flex-col gap-5 sm:p-6">

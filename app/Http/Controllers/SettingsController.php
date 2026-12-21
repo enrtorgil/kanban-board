@@ -32,13 +32,16 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'locale' => ['required', Rule::in(array_keys(SetLocale::LANGUAGES))],
-            'palette' => ['required', Rule::in(array_keys(BrandPalette::PALETTES))],
+            'locale' => ['required_without:palette', Rule::in(array_keys(SetLocale::LANGUAGES))],
+            'palette' => ['required_without:locale', Rule::in(array_keys(BrandPalette::PALETTES))],
         ]);
 
         $request->user()->update($validated);
-        $request->session()->put('locale', $validated['locale']);
-        app()->setLocale($validated['locale']);
+
+        if (isset($validated['locale'])) {
+            $request->session()->put('locale', $validated['locale']);
+            app()->setLocale($validated['locale']);
+        }
 
         return redirect()->route('settings.edit')->with('status', __('app.settings.saved'));
     }

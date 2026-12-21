@@ -48,7 +48,7 @@ return [
     'auth' => [
         'tagline' => 'Planifica, sigue y entrega',
         'tagline_accent' => 'con un tablero que es tuyo.',
-        'bullet_board' => 'Tableros estilo Jira con columnas, prioridades y etiquetas',
+        'bullet_board' => 'Tableros kanban con columnas, prioridades y etiquetas',
         'bullet_guest' => 'Pruébalo como invitado, sin crear cuenta',
         'bullet_json' => 'Importa y exporta tus proyectos en JSON',
         'title_login' => 'Iniciar sesión',
@@ -370,6 +370,7 @@ return [
         'palette' => 'Paleta de colores',
         'palette_hint' => 'El color de acento de toda la aplicación. Puedes verlo antes de guardar.',
         'language' => 'Idioma',
+        'language_hint' => 'El idioma de la interfaz para tu cuenta.',
         'data_hint' => 'Descarga todos los proyectos en un archivo JSON, o importa uno exportado desde cualquier KanbanBoard.',
         'instance' => 'Instalación',
         'instance_hint' => 'Solo lo ven las personas administradoras. Afecta a todo el mundo.',

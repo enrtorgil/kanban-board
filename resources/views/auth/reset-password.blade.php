@@ -24,7 +24,10 @@
         </div>
         <div>
             <label for="password_confirmation" class="{{ $ui::LABEL }}">{{ __('app.auth.password_confirmation') }}</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="{{ $ui::INPUT }} py-2.5">
+            <div class="relative">
+                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="{{ $ui::INPUT }} py-2.5 pr-11">
+                @include('partials.eye-toggle')
+            </div>
         </div>
         <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.reset') }}</button>
     </form>

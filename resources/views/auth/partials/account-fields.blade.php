@@ -17,7 +17,10 @@
     </div>
     <div>
         <label for="password_confirmation" class="{{ $ui::LABEL }}">{{ __('app.auth.password_confirmation') }}</label>
-        <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="{{ $ui::INPUT }} py-2.5">
+        <div class="relative">
+            <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" class="{{ $ui::INPUT }} py-2.5 pr-11">
+            @include('partials.eye-toggle')
+        </div>
     </div>
 </div>
 <p class="-mt-2 text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.auth.password_rules') }}</p>

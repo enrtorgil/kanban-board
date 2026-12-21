@@ -48,7 +48,7 @@ return [
     'auth' => [
         'tagline' => 'Plan, track and ship',
         'tagline_accent' => 'with a board that stays yours.',
-        'bullet_board' => 'Jira-style boards with columns, priorities and labels',
+        'bullet_board' => 'Kanban boards with columns, priorities and labels',
         'bullet_guest' => 'Try it as a guest, no account needed',
         'bullet_json' => 'Import and export your projects as JSON',
         'title_login' => 'Log in',
@@ -370,6 +370,7 @@ return [
         'palette' => 'Color palette',
         'palette_hint' => 'The accent color of the whole app. You can preview it before saving.',
         'language' => 'Language',
+        'language_hint' => 'The interface language for your account.',
         'data_hint' => 'Download every project as a JSON file, or import one exported from any KanbanBoard.',
         'instance' => 'Installation',
         'instance_hint' => 'Only administrators see this. Applies to everyone.',

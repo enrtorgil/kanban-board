@@ -74,7 +74,10 @@
                         </div>
                         <div>
                             <label for="password_confirmation" class="{{ $ui::LABEL }}">{{ __('app.auth.password_confirmation') }}</label>
-                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" class="{{ $ui::INPUT }}">
+                            <div class="relative">
+                                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" class="{{ $ui::INPUT }} pr-11">
+                                @include('partials.eye-toggle')
+                            </div>
                         </div>
                     </div>
                 </fieldset>
