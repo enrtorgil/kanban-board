@@ -1,33 +1,50 @@
 <?php
+
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable;
+
+    public const ROLE_SUPERADMIN = 'superadmin';
+
+    public const ROLE_USER = 'user';
 
     /**
-     * The attributes that are mass assignable.
+     * Column defaults, so a user created in this request reads like one loaded from the database.
      *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_active' => true,
+        'is_guest' => false,
+        'locale' => null,
+        'palette' => null,
+        'nav_order' => null,
+        'last_seen_at' => null,
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
         'name',
         'email',
         'password',
-        'avatar',
-        'is_active',
+        'locale',
+        'palette',
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
-     *
      * @var list<string>
      */
     protected $hidden = [
@@ -35,17 +52,35 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
-            'is_active'         => 'boolean',
+            'last_seen_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+            'is_guest' => 'boolean',
+            'nav_order' => 'array',
         ];
+    }
+
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return ! $this->is_guest && $this->hasRole(self::ROLE_SUPERADMIN);
+    }
+
+    public function preferredLocale(): ?string
+    {
+        return $this->locale;
     }
 }
