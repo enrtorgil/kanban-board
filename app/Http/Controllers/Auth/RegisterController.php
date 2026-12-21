@@ -1,73 +1,61 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Foundation\Auth\RegistersUsers;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
-    use RegistersUsers;
-
-    /**
-     * Where to redirect users after registration.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/home';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function show(): View
     {
-        $this->middleware('guest');
+        abort_unless(self::open(), 404);
+
+        return view('auth.register');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        abort_unless(self::open(), 404);
+
+        $validated = $request->validate(self::rules());
+
+        $user = User::create($validated + ['locale' => app()->getLocale()]);
+        $user->assignRole(self::firstAccount() ? User::ROLE_SUPERADMIN : User::ROLE_USER);
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')->with('status', __('app.auth.welcome', ['name' => $user->name]));
     }
 
     /**
-     * Get a validator for an incoming registration request.
-     *
-     * @return \Illuminate\Contracts\Validation\Validator
+     * @return array<string, mixed>
      */
-    protected function validator(array $data)
+    public static function rules(?User $ignore = null): array
     {
-        return Validator::make($data, [
-            'name'     => ['required', 'string', 'max:255'],
-            'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        return [
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'.($ignore ? ','.$ignore->id : '')],
+            'password' => ['required', 'string', 'max:255', 'confirmed', Password::defaults()],
+        ];
     }
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @return User
-     */
-    protected function create(array $data)
+    /** Registration can be closed by the admin, except while the instance has no admin yet. */
+    public static function open(): bool
     {
-        $user = User::create([
-            'name'      => $data['name'],
-            'email'     => $data['email'],
-            'password'  => $data['password'],
-            'is_active' => true,
-        ]);
+        return Setting::enabled('allow_registration') || self::firstAccount();
+    }
 
-        $user->assignRole('user');
-
-        return $user;
+    /** The first account of a fresh install becomes its administrator. */
+    public static function firstAccount(): bool
+    {
+        return ! User::role(User::ROLE_SUPERADMIN)->exists();
     }
 }
