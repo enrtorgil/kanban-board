@@ -1,6 +1,22 @@
-{{-- Initials on a color. Params: name, color (null = brand), class (size), text (font size), title --}}
+{{-- A photo, the guest picture or initials on a color. Params: name, photo (url), color (null = brand), guest, class (size), text (font size), title --}}
 @php($initials = \App\Models\Contact::initialsOf($name ?? '?') ?: '?')
-@if (! empty($color))
+@if (! empty($photo))
+    <img src="{{ $photo }}" alt="" loading="lazy" class="{{ $class ?? 'size-8' }} shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-neutral-900"
+         @if (! empty($title)) title="{{ $title }}" @endif>
+@elseif (! empty($guest))
+    <span class="{{ $class ?? 'size-8' }} grid shrink-0 overflow-hidden rounded-full bg-linear-to-br from-brand-400 to-brand-600 dark:from-brand-500 dark:to-brand-800"
+          @if (! empty($title)) title="{{ $title }}" @endif>
+        <svg class="size-full" viewBox="0 0 32 32" aria-hidden="true">
+            <g transform="rotate(-8 16 17)">
+                <rect x="8.5" y="8" width="15" height="17.5" rx="3.2" class="fill-white"/>
+                <rect x="11" y="10.6" width="6" height="2.2" rx="1.1" class="fill-amber-500"/>
+                <circle cx="13.2" cy="17" r="1.35" class="fill-brand-900"/>
+                <circle cx="18.8" cy="17" r="1.35" class="fill-brand-900"/>
+                <path d="M13.6 20.6c1.4 1.1 3.4 1.1 4.8 0" fill="none" stroke-width="1.4" stroke-linecap="round" class="stroke-brand-900"/>
+            </g>
+        </svg>
+    </span>
+@elseif (! empty($color))
     <span class="{{ $class ?? 'size-8' }} grid shrink-0 place-items-center rounded-full {{ $text ?? 'text-xs' }} font-semibold ring-2 ring-white dark:ring-neutral-900"
           style="background-color: {{ $color }}; color: {{ \App\Support\Colors::contrast($color) }}"
           @if (! empty($title)) title="{{ $title }}" @endif>{{ $initials }}</span>

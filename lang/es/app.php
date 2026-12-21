@@ -90,7 +90,7 @@ return [
     'guest' => [
         'name' => 'Invitado',
         'session' => 'Sesión de invitado',
-        'banner' => 'Estás en una sesión de invitado: se borra al cerrar sesión o tras :hours horas sin actividad.',
+        'banner' => 'Se borra al cerrar sesión o tras :hours horas sin actividad.',
         'banner_export' => 'Exportar JSON',
         'banner_claim' => 'Guardar como cuenta',
         'claim_title' => 'Conserva tu trabajo',

@@ -90,7 +90,7 @@ return [
     'guest' => [
         'name' => 'Guest',
         'session' => 'Guest session',
-        'banner' => 'You are using a guest session: it is deleted when you log out or after :hours hours without activity.',
+        'banner' => 'It is deleted when you log out or after :hours hours without activity.',
         'banner_export' => 'Export JSON',
         'banner_claim' => 'Save as account',
         'claim_title' => 'Keep your work',

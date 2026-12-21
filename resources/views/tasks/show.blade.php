@@ -99,7 +99,7 @@
                 <div data-tab-panel="comments" class="mt-5 space-y-5">
                     <form method="POST" action="{{ route('projects.comments.store', [$project, $task]) }}" class="flex gap-3">
                         @csrf
-                        @include('partials.avatar', ['name' => auth()->user()->name, 'class' => 'size-8'])
+                        @include('partials.avatar', ['name' => auth()->user()->name, 'guest' => auth()->user()->is_guest, 'class' => 'size-8'])
                         <div class="min-w-0 flex-1">
                             <textarea name="body" rows="2" required maxlength="10000" data-autosize placeholder="{{ __('app.comments.placeholder') }}" class="{{ $ui::INPUT }}">{{ old('body') }}</textarea>
                             <div class="mt-2 flex items-center justify-between gap-2">
@@ -111,7 +111,7 @@
 
                     @foreach ($task->comments as $comment)
                         <article id="comment-{{ $comment->id }}" data-comment class="flex gap-3">
-                            @include('partials.avatar', ['name' => $comment->user?->name ?? '?', 'class' => 'size-8'])
+                            @include('partials.avatar', ['name' => $comment->user?->name ?? '?', 'guest' => (bool) $comment->user?->is_guest, 'class' => 'size-8'])
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-baseline gap-x-2">
                                     <span class="text-sm font-semibold text-neutral-900 dark:text-white">{{ $comment->user?->name ?? __('app.comments.unknown_author') }}</span>
@@ -149,7 +149,7 @@
                 <ol data-tab-panel="history" class="mt-5 hidden space-y-4">
                     @foreach ($task->activities as $activity)
                         <li class="flex gap-3 text-sm">
-                            @include('partials.avatar', ['name' => $activity->user?->name ?? '?', 'class' => 'size-7', 'text' => 'text-[10px]'])
+                            @include('partials.avatar', ['name' => $activity->user?->name ?? '?', 'guest' => (bool) $activity->user?->is_guest, 'class' => 'size-7', 'text' => 'text-[10px]'])
                             <div class="min-w-0 flex-1">
                                 <p class="text-neutral-700 dark:text-neutral-300">
                                     <span class="font-semibold text-neutral-900 dark:text-white">{{ $activity->user?->name ?? __('app.comments.unknown_author') }}</span>

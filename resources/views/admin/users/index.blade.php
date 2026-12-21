@@ -48,7 +48,7 @@
                         <tr data-list-item="{{ Str::lower($listed->name.' '.$listed->email) }}" class="{{ $listed->is_active ? '' : 'opacity-60' }}">
                             <td class="px-5 py-3">
                                 <div class="flex items-center gap-3">
-                                    @include('partials.avatar', ['name' => $listed->name, 'class' => 'size-9', 'text' => 'text-xs'])
+                                    @include('partials.avatar', ['name' => $listed->name, 'guest' => $listed->is_guest, 'class' => 'size-9', 'text' => 'text-xs'])
                                     <div class="min-w-0">
                                         <p class="truncate font-medium text-neutral-900 dark:text-white">{{ $listed->name }} @if ($self)<span class="text-xs font-normal text-neutral-400">({{ __('app.users.you') }})</span>@endif</p>
                                         <p class="truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $listed->email }}</p>

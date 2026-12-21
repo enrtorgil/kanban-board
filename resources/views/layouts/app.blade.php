@@ -75,6 +75,10 @@
 
     <div class="lg:hidden">@include('partials.lang-list')</div>
 
+    @if ($user->is_guest)
+        @include('partials.guest-banner')
+    @endif
+
     <div class="border-t border-neutral-200 p-4 dark:border-white/5">
         <div class="relative" data-dropdown>
             <div data-dropdown-menu
@@ -102,7 +106,7 @@
 
             <button type="button" data-dropdown-trigger
                     class="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-neutral-100 dark:hover:bg-white/5">
-                @include('partials.avatar', ['name' => $user->name, 'class' => 'size-9', 'text' => 'text-sm'])
+                @include('partials.avatar', ['name' => $user->name, 'guest' => $user->is_guest, 'color' => null, 'photo' => null, 'title' => null, 'class' => 'size-9', 'text' => 'text-sm'])
                 <span class="min-w-0 flex-1">
                     <span class="block truncate text-sm font-medium text-neutral-900 dark:text-white">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $user->is_guest ? __('app.guest.session') : $user->email }}</span>
@@ -136,10 +140,6 @@
     </div>
 
     <main class="mx-auto max-w-[1720px] px-4 py-6 sm:px-6 lg:px-8 lg:pt-3">
-        @if ($user->is_guest)
-            @include('partials.guest-banner')
-        @endif
-
         <div class="lg:hidden">@yield('breadcrumb')</div>
 
         @yield('content')

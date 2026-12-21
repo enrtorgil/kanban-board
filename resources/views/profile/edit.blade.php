@@ -39,7 +39,7 @@
                 @csrf
                 @method('PUT')
                 <div class="flex items-center gap-4">
-                    @include('partials.avatar', ['name' => $user->name, 'class' => 'size-14', 'text' => 'text-lg'])
+                    @include('partials.avatar', ['name' => $user->name, 'guest' => $user->is_guest, 'class' => 'size-14', 'text' => 'text-lg'])
                     <div class="min-w-0">
                         <p class="truncate font-semibold text-neutral-900 dark:text-white">{{ $user->name }}</p>
                         <p class="text-sm text-neutral-500 dark:text-neutral-400">
