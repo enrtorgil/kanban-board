@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
             $user->syncRoles([$role]);
 
             if ($user->projects()->doesntExist()) {
-                SampleProject::create($user);
+                SampleProject::createAll($user)->first()->forceFill(['is_favorite' => true])->save();
             }
         }
     }

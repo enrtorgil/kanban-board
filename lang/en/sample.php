@@ -78,4 +78,37 @@ return [
         ],
     ],
 
+    'extra' => [
+        'roles' => [
+            'qa' => 'Quality assurance',
+            'marketing' => 'Marketing',
+        ],
+        'mobile' => [
+            'name' => 'Mobile app',
+            'description' => 'First version of the iOS and Android app with the core features of the website.',
+            'tasks' => [
+                'onboarding' => 'Welcome and permission screens',
+                'push' => 'Push notifications for orders',
+                'offline' => 'Catalog available offline',
+                'crash' => 'The app closes when rotating the screen in the cart',
+                'store' => 'App Store and Google Play listings',
+                'beta' => 'Closed beta with twenty users',
+                'icon' => 'App icon and splash screen',
+            ],
+        ],
+        'launch' => [
+            'name' => 'Launch campaign',
+            'description' => 'Everything needed to announce the new website: email, social media and press.',
+            'labels' => ['social' => 'Social', 'email' => 'Email', 'press' => 'Press'],
+            'tasks' => [
+                'newsletter' => 'Announcement email to the customer list',
+                'social' => 'Social media posting calendar',
+                'press' => 'Press release and media list',
+                'video' => 'Short video with what is new',
+                'landing' => 'Campaign page',
+                'ads' => 'Ad budget and audience',
+            ],
+        ],
+    ],
+
 ];

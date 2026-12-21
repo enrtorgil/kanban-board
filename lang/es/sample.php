@@ -78,4 +78,37 @@ return [
         ],
     ],
 
+    'extra' => [
+        'roles' => [
+            'qa' => 'Calidad',
+            'marketing' => 'Marketing',
+        ],
+        'mobile' => [
+            'name' => 'App móvil',
+            'description' => 'Primera versión de la app para iOS y Android con las funciones básicas de la web.',
+            'tasks' => [
+                'onboarding' => 'Pantallas de bienvenida y permisos',
+                'push' => 'Notificaciones push de pedidos',
+                'offline' => 'Catálogo disponible sin conexión',
+                'crash' => 'La app se cierra al girar la pantalla en el carrito',
+                'store' => 'Fichas de App Store y Google Play',
+                'beta' => 'Beta cerrada con veinte usuarios',
+                'icon' => 'Icono de la app y pantalla de carga',
+            ],
+        ],
+        'launch' => [
+            'name' => 'Campaña de lanzamiento',
+            'description' => 'Todo lo necesario para anunciar la nueva web: correo, redes y prensa.',
+            'labels' => ['social' => 'Redes', 'email' => 'Correo', 'press' => 'Prensa'],
+            'tasks' => [
+                'newsletter' => 'Correo de anuncio a la lista de clientes',
+                'social' => 'Calendario de publicaciones en redes',
+                'press' => 'Nota de prensa y lista de medios',
+                'video' => 'Vídeo corto con las novedades',
+                'landing' => 'Página de la campaña',
+                'ads' => 'Presupuesto y público de los anuncios',
+            ],
+        ],
+    ],
+
 ];
