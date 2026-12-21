@@ -29,7 +29,7 @@ class TransferController extends Controller
 
         $projects = ProjectImporter::import(
             $request->user(),
-            ProjectImporter::decode((string) file_get_contents($request->file('file')->getRealPath())),
+            ProjectImporter::decode((string) $request->file('file')->get()),
         );
 
         $redirect = $projects->count() === 1
