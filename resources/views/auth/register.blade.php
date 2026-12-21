@@ -1,71 +1,23 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('title', 'Registrarse')
+@section('title', __('app.auth.title_register'))
 
-@section('content')
-    <div class="auth-page">
-        <div class="w-100 auth-card auth-card--wide">
-            <div class="app-card p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <h1 class="auth-title">Crear cuenta</h1>
-                    <p class="auth-subtitle">Empieza a organizar tus proyectos y tareas en KanbanBoard</p>
-                </div>
+@php($ui = \App\Support\Ui::class)
 
-                <form method="POST" action="{{ route('register') }}">
-                    @csrf
+@section('form')
+    <h2 class="text-xl font-semibold text-neutral-900 dark:text-white">{{ __('app.auth.title_register') }}</h2>
+    <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        {{ \App\Http\Controllers\Auth\RegisterController::firstAccount() ? __('app.auth.register_first_hint') : __('app.auth.register_hint') }}
+    </p>
 
-                    <div class="row g-3">
-                        <div class="col-12 col-md-12">
-                            <label for="name" class="form-label">Nombre</label>
-                            <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
-                                name="name" value="{{ old('name') }}" required autocomplete="name" autofocus>
+    <form method="POST" action="{{ route('register.store') }}" class="mt-6 flex flex-col gap-4">
+        @csrf
+        @include('auth.partials.account-fields')
+        <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.register') }}</button>
+    </form>
 
-                            @error('name')
-                                <span class="invalid-feedback d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 col-md-12">
-                            <label for="email" class="form-label">Correo electrónico</label>
-                            <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
-                                name="email" value="{{ old('email') }}" required autocomplete="email">
-
-                            @error('email')
-                                <span class="invalid-feedback d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <label for="password" class="form-label">Contraseña</label>
-                            <input id="password" type="password"
-                                class="form-control @error('password') is-invalid @enderror" name="password" required
-                                autocomplete="new-password">
-
-                            @error('password')
-                                <span class="invalid-feedback d-block" role="alert">
-                                    <strong>{{ $message }}</strong>
-                                </span>
-                            @enderror
-                        </div>
-
-                        <div class="col-12 col-md-6">
-                            <label for="password-confirm" class="form-label">Confirmar contraseña</label>
-                            <input id="password-confirm" type="password" class="form-control" name="password_confirmation"
-                                required autocomplete="new-password">
-                        </div>
-                    </div>
-
-                    <div class="d-grid mt-4">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            Registrarse
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    <p class="mt-auto pt-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+        {{ __('app.auth.have_account') }}
+        <a href="{{ route('login') }}" class="font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.login_link') }}</a>
+    </p>
 @endsection

@@ -1,0 +1,453 @@
+// Kanban board: drag and drop, quick add, filters, collapsible columns and the card menu.
+(function () {
+    const board = document.querySelector('[data-board]');
+    if (!board) return;
+
+    const columns = () => Array.from(board.querySelectorAll('[data-column]'));
+    const cardsOf = (column) => Array.from(column.querySelectorAll('[data-card]'));
+    const listOf = (column) => column.querySelector('[data-column-cards]');
+    const taskUrl = (number) => `${board.dataset.taskUrl}/${number}`;
+    const fromHtml = (html) => {
+        const template = document.createElement('template');
+        template.innerHTML = html.trim();
+        return template.content.firstElementChild;
+    };
+
+    document.querySelector('dialog[data-open-on-load]')?.showModal();
+
+    // Columns fill the viewport below the board's top edge
+    const fit = () => board.style.setProperty('--board-top', `${board.getBoundingClientRect().top + window.scrollY}px`);
+    fit();
+    window.addEventListener('resize', fit);
+
+    // Count and WIP limit of a column
+    const refresh = (column) => {
+        const count = cardsOf(column).length;
+        const wip = parseInt(column.dataset.wip, 10) || 0;
+        column.querySelector('[data-column-count]').textContent = wip ? `${count} / ${wip}` : `${count}`;
+        column.classList.toggle('is-over', wip > 0 && count > wip);
+    };
+    columns().forEach(refresh);
+
+    // Collapsed columns, remembered per project in this browser
+    const collapseKey = `kanban:collapsed:${board.dataset.project}`;
+    const collapsed = new Set(JSON.parse(localStorage.getItem(collapseKey) || '[]'));
+    const setCollapsed = (column, on) => {
+        column.classList.toggle('is-collapsed', on);
+        if (on) collapsed.add(column.dataset.column);
+        else collapsed.delete(column.dataset.column);
+        localStorage.setItem(collapseKey, JSON.stringify([...collapsed]));
+    };
+    columns().forEach((column) => column.classList.toggle('is-collapsed', collapsed.has(column.dataset.column)));
+
+    board.addEventListener('click', (event) => {
+        const column = event.target.closest('[data-column]');
+        if (!column) return;
+        if (event.target.closest('[data-column-collapse]')) {
+            setCollapsed(column, !column.classList.contains('is-collapsed'));
+        } else if (column.classList.contains('is-collapsed')) {
+            setCollapsed(column, false);
+        }
+    });
+
+    // Filters
+    const filters = document.querySelector('[data-board-filters]');
+    const state = { search: '', assignee: new Set(), type: new Set(), priority: new Set(), labels: new Set() };
+
+    const active = () => state.search !== '' || ['assignee', 'type', 'priority', 'labels'].some((k) => state[k].size > 0);
+
+    const matches = (card) => {
+        if (state.search && !card.dataset.search.includes(state.search)) return false;
+        if (state.assignee.size && !state.assignee.has(card.dataset.assignee)) return false;
+        if (state.type.size && !state.type.has(card.dataset.type)) return false;
+        if (state.priority.size && !state.priority.has(card.dataset.priority)) return false;
+        if (state.labels.size) {
+            const labels = card.dataset.labels ? card.dataset.labels.split(',') : [];
+            if (!labels.some((id) => state.labels.has(id))) return false;
+        }
+        return true;
+    };
+
+    const applyFilters = () => {
+        let visible = 0;
+        let total = 0;
+        board.querySelectorAll('[data-card]').forEach((card) => {
+            const show = matches(card);
+            card.classList.toggle('hidden', !show);
+            total++;
+            if (show) visible++;
+        });
+        const clear = filters?.querySelector('[data-filter-clear]');
+        if (clear) clear.hidden = !active();
+        filters?.querySelectorAll('[data-filter-button]').forEach((button) => {
+            const size = state[button.dataset.filterButton]?.size ?? 0;
+            const badge = button.querySelector('[data-filter-count]');
+            badge.textContent = size;
+            badge.classList.toggle('hidden', size === 0);
+        });
+        document.querySelector('[data-board-empty]')?.classList.toggle('hidden', !(active() && total > 0 && visible === 0));
+        board.classList.toggle('is-filtered', active());
+    };
+
+    filters?.addEventListener('input', (event) => {
+        if (event.target.matches('[data-filter-search]')) {
+            state.search = event.target.value.trim().toLowerCase();
+            applyFilters();
+        }
+    });
+
+    filters?.addEventListener('change', (event) => {
+        const box = event.target.closest('[data-filter]');
+        if (!box) return;
+        const set = state[box.dataset.filter];
+        if (box.checked) set.add(box.value);
+        else set.delete(box.value);
+        applyFilters();
+    });
+
+    filters?.addEventListener('click', (event) => {
+        const avatar = event.target.closest('[data-filter-assignee]');
+        if (avatar) {
+            const id = avatar.dataset.filterAssignee;
+            const on = !state.assignee.has(id);
+            if (on) state.assignee.add(id);
+            else state.assignee.delete(id);
+            avatar.setAttribute('aria-pressed', on ? 'true' : 'false');
+            applyFilters();
+            return;
+        }
+        if (event.target.closest('[data-filter-clear]')) {
+            state.search = '';
+            ['assignee', 'type', 'priority', 'labels'].forEach((k) => state[k].clear());
+            filters.querySelector('[data-filter-search]').value = '';
+            filters.querySelectorAll('[data-filter]').forEach((box) => { box.checked = false; });
+            filters.querySelectorAll('[data-filter-assignee]').forEach((a) => a.setAttribute('aria-pressed', 'false'));
+            applyFilters();
+        }
+    });
+
+    // Quick add at the bottom of a column
+    const closeQuickAdd = (column) => {
+        const form = column.querySelector('[data-quick-add]');
+        form.classList.add('hidden');
+        form.reset();
+        column.querySelector('[data-quick-add-open]').classList.remove('hidden');
+    };
+
+    board.addEventListener('click', (event) => {
+        const opener = event.target.closest('[data-quick-add-open]');
+        const cancel = event.target.closest('[data-quick-add-cancel]');
+        const column = event.target.closest('[data-column]');
+        if (opener) {
+            board.querySelectorAll('[data-column]').forEach((c) => c !== column && closeQuickAdd(c));
+            opener.classList.add('hidden');
+            const form = column.querySelector('[data-quick-add]');
+            form.classList.remove('hidden');
+            form.querySelector('textarea').focus();
+            listOf(column).scrollTop = listOf(column).scrollHeight;
+        } else if (cancel) {
+            closeQuickAdd(column);
+        }
+    });
+
+    board.addEventListener('keydown', (event) => {
+        const textarea = event.target.closest('[data-quick-add] textarea');
+        if (!textarea) return;
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            textarea.form.requestSubmit();
+        } else if (event.key === 'Escape') {
+            closeQuickAdd(textarea.closest('[data-column]'));
+        }
+    });
+
+    board.addEventListener('submit', (event) => {
+        const form = event.target.closest('[data-quick-add]');
+        if (!form) return;
+        event.preventDefault();
+        const column = form.closest('[data-column]');
+        const textarea = form.querySelector('textarea');
+        const title = textarea.value.trim();
+        if (!title || form.dataset.busy) return;
+
+        form.dataset.busy = '1';
+        window.api('POST', board.dataset.storeUrl, { title, status_id: Number(column.dataset.column) })
+            .then((data) => {
+                const card = fromHtml(data.card);
+                listOf(column).appendChild(card);
+                if (!matches(card)) card.classList.add('hidden');
+                refresh(column);
+                textarea.value = '';
+                textarea.focus();
+                listOf(column).scrollTop = listOf(column).scrollHeight;
+            })
+            .catch(() => {})
+            .finally(() => { delete form.dataset.busy; });
+    });
+
+    // Shared card menu
+    const menu = document.getElementById('card-menu');
+    let menuCard = null;
+
+    const closeMenu = () => {
+        menu.classList.add('hidden');
+        menuCard = null;
+    };
+
+    const openMenu = (card, button) => {
+        menuCard = card;
+        const current = card.closest('[data-column]').dataset.column;
+        menu.querySelector('[data-card-open]').href = card.dataset.href;
+        menu.querySelectorAll('[data-card-move]').forEach((item) => {
+            item.disabled = item.dataset.cardMove === current;
+            item.classList.toggle('opacity-40', item.disabled);
+        });
+        menu.classList.remove('hidden');
+        const margin = 8;
+        const btn = button.getBoundingClientRect();
+        const box = menu.getBoundingClientRect();
+        const left = Math.min(Math.max(btn.right - box.width, margin), window.innerWidth - box.width - margin);
+        let top = btn.bottom + 4;
+        if (top + box.height > window.innerHeight - margin) top = Math.max(margin, btn.top - box.height - 4);
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
+    };
+
+    const moveViaMenu = (card, statusId) => {
+        const from = card.closest('[data-column]');
+        const to = board.querySelector(`[data-column="${statusId}"]`);
+        window.api('PATCH', taskUrl(card.dataset.card), { status_id: Number(statusId) })
+            .then((data) => {
+                const fresh = fromHtml(data.card);
+                card.remove();
+                listOf(to).appendChild(fresh);
+                if (!matches(fresh)) fresh.classList.add('hidden');
+                refresh(from);
+                refresh(to);
+            })
+            .catch(() => {});
+    };
+
+    const deleteViaMenu = (card) => {
+        window.confirmDialog(board.dataset.deleteConfirm, { variant: 'danger', ok: menu.querySelector('[data-card-delete]').textContent.trim() })
+            .then((confirmed) => {
+                if (!confirmed) return;
+                const column = card.closest('[data-column]');
+                window.api('DELETE', taskUrl(card.dataset.card))
+                    .then((data) => {
+                        card.remove();
+                        refresh(column);
+                        window.toast(data.message, 'success');
+                    })
+                    .catch(() => {});
+            });
+    };
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-card-menu]');
+        if (button) {
+            event.preventDefault();
+            const card = button.closest('[data-card]');
+            if (menuCard === card) closeMenu();
+            else openMenu(card, button);
+            return;
+        }
+        if (!menuCard || !menu.contains(event.target)) {
+            closeMenu();
+            return;
+        }
+        const card = menuCard;
+        const move = event.target.closest('[data-card-move]');
+        if (move && !move.disabled) {
+            closeMenu();
+            moveViaMenu(card, move.dataset.cardMove);
+        } else if (event.target.closest('[data-card-delete]')) {
+            closeMenu();
+            deleteViaMenu(card);
+        }
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
+    window.addEventListener('resize', closeMenu);
+    board.addEventListener('scroll', closeMenu, true);
+
+    // A click on the card body opens the task
+    let suppressClick = false;
+    board.addEventListener('click', (event) => {
+        if (suppressClick) {
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+        }
+        if (event.target.closest('a, button, input, textarea, form')) return;
+        const card = event.target.closest('[data-card]');
+        if (card) window.location.href = card.dataset.href;
+    }, true);
+
+    // Drag and drop: mouse starts after a few pixels, touch after a long press so swiping still scrolls
+    let pending = null;
+    let drag = null;
+
+    const startDrag = (card, x, y) => {
+        const box = card.getBoundingClientRect();
+        const ghost = card.cloneNode(true);
+        ghost.classList.add('is-ghost');
+        ghost.style.width = `${box.width}px`;
+        ghost.style.left = '0px';
+        ghost.style.top = '0px';
+        document.body.appendChild(ghost);
+
+        card.style.height = `${box.height}px`;
+        card.classList.add('is-placeholder');
+        document.body.classList.add('is-dragging-card');
+        closeMenu();
+
+        drag = {
+            card,
+            ghost,
+            dx: x - box.left,
+            dy: y - box.top,
+            x,
+            y,
+            origin: { column: card.closest('[data-column]'), next: card.nextElementSibling },
+            frame: null,
+        };
+        moveGhost();
+        drag.frame = requestAnimationFrame(autoScroll);
+    };
+
+    const moveGhost = () => {
+        drag.ghost.style.transform = `translate(${drag.x - drag.dx}px, ${drag.y - drag.dy}px) rotate(2deg)`;
+    };
+
+    const columnAt = (x) => columns().find((column) => {
+        const box = column.getBoundingClientRect();
+        return x >= box.left && x <= box.right;
+    });
+
+    const place = () => {
+        const column = columnAt(drag.x);
+        if (!column) return;
+        const list = listOf(column);
+        if (column.classList.contains('is-collapsed')) {
+            if (drag.card.parentNode !== list) list.appendChild(drag.card);
+            return;
+        }
+        const before = cardsOf(column).filter((c) => c !== drag.card && !c.classList.contains('hidden')).find((c) => {
+            const box = c.getBoundingClientRect();
+            return drag.y < box.top + box.height / 2;
+        });
+        if (before) {
+            if (drag.card.nextElementSibling !== before) list.insertBefore(drag.card, before);
+        } else if (list.lastElementChild !== drag.card) {
+            list.appendChild(drag.card);
+        }
+    };
+
+    const autoScroll = () => {
+        if (!drag) return;
+        const edge = 60;
+        const box = board.getBoundingClientRect();
+        if (drag.x < box.left + edge) board.scrollLeft -= Math.ceil((box.left + edge - drag.x) / 4);
+        else if (drag.x > box.right - edge) board.scrollLeft += Math.ceil((drag.x - box.right + edge) / 4);
+
+        const column = columnAt(drag.x);
+        if (column) {
+            const list = listOf(column);
+            const lb = list.getBoundingClientRect();
+            if (drag.y < lb.top + edge && drag.y > lb.top - edge) list.scrollTop -= Math.ceil((lb.top + edge - drag.y) / 4);
+            else if (drag.y > lb.bottom - edge && drag.y < lb.bottom + edge) list.scrollTop += Math.ceil((drag.y - lb.bottom + edge) / 4);
+        }
+        place();
+        drag.frame = requestAnimationFrame(autoScroll);
+    };
+
+    const finishDrag = (cancelled) => {
+        if (!drag) return;
+        const { card, ghost, origin, frame } = drag;
+        cancelAnimationFrame(frame);
+        ghost.remove();
+        card.classList.remove('is-placeholder');
+        card.style.height = '';
+        document.body.classList.remove('is-dragging-card');
+        drag = null;
+
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 0);
+
+        const restore = () => {
+            listOf(origin.column).insertBefore(card, origin.next && origin.next.parentNode === listOf(origin.column) ? origin.next : null);
+            columns().forEach(refresh);
+        };
+
+        if (cancelled) {
+            restore();
+            return;
+        }
+
+        const column = card.closest('[data-column]');
+        if (column === origin.column && card.nextElementSibling === origin.next) return;
+
+        refresh(origin.column);
+        refresh(column);
+
+        window.api('POST', board.dataset.moveUrl, {
+            task: Number(card.dataset.card),
+            status_id: Number(column.dataset.column),
+            order: cardsOf(column).map((c) => Number(c.dataset.card)),
+        })
+            .then((data) => card.classList.toggle('is-done', Boolean(data.done)))
+            .catch(restore);
+    };
+
+    board.addEventListener('pointerdown', (event) => {
+        if (event.button > 0 || drag) return;
+        const card = event.target.closest('[data-card]');
+        if (!card || event.target.closest('button, input, textarea')) return;
+
+        pending = { card, x: event.clientX, y: event.clientY, id: event.pointerId, touch: event.pointerType !== 'mouse', timer: null };
+        if (pending.touch) {
+            pending.timer = setTimeout(() => {
+                if (!pending) return;
+                navigator.vibrate?.(15);
+                startDrag(pending.card, pending.x, pending.y);
+                pending = null;
+            }, 280);
+        }
+    });
+
+    document.addEventListener('pointermove', (event) => {
+        if (pending && event.pointerId === pending.id) {
+            const distance = Math.hypot(event.clientX - pending.x, event.clientY - pending.y);
+            if (pending.touch) {
+                if (distance > 8) {
+                    clearTimeout(pending.timer);
+                    pending = null;
+                }
+            } else if (distance > 5) {
+                startDrag(pending.card, pending.x, pending.y);
+                pending = null;
+            }
+        }
+        if (drag) {
+            drag.x = event.clientX;
+            drag.y = event.clientY;
+            moveGhost();
+        }
+    });
+
+    const release = (cancelled) => () => {
+        if (pending) {
+            clearTimeout(pending.timer);
+            pending = null;
+        }
+        finishDrag(cancelled);
+    };
+    document.addEventListener('pointerup', release(false));
+    document.addEventListener('pointercancel', release(true));
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && drag) finishDrag(true); });
+
+    // While dragging on touch screens the page must not scroll or open the context menu
+    document.addEventListener('touchmove', (event) => { if (drag) event.preventDefault(); }, { passive: false });
+    board.addEventListener('contextmenu', (event) => { if (drag || pending?.touch) event.preventDefault(); });
+    board.addEventListener('dragstart', (event) => event.preventDefault());
+})();

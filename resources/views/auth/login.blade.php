@@ -1,66 +1,57 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 
-@section('title', 'Iniciar sesión')
+@section('title', __('app.auth.title_login'))
 
-@section('content')
-    <div class="auth-page">
-        <div class="w-100 auth-card">
-            <div class="app-card p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <h1 class="auth-title">Iniciar sesión</h1>
-                    <p class="auth-subtitle">Accede a tu espacio de trabajo en KanbanBoard</p>
-                </div>
+@php($ui = \App\Support\Ui::class)
+@php($guests = \App\Models\Setting::enabled('allow_guests'))
+@php($registration = \App\Http\Controllers\Auth\RegisterController::open())
 
-                <form method="POST" action="{{ route('login') }}">
-                    @csrf
+@section('form')
+    <h2 class="text-xl font-semibold text-neutral-900 dark:text-white">{{ __('app.auth.title_login') }}</h2>
+    <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.auth.login_hint') }}</p>
 
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Correo electrónico</label>
-                        <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
-                            name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                        @error('email')
-                            <span class="invalid-feedback d-block" role="alert">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Contraseña</label>
-                        <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
-                            name="password" required autocomplete="current-password">
-
-                        @error('password')
-                            <span class="invalid-feedback d-block" role="alert">
-                                <strong>{{ $message }}</strong>
-                            </span>
-                        @enderror
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember"
-                                {{ old('remember') ? 'checked' : '' }}>
-                            <label class="form-check-label" for="remember">
-                                Recuérdame
-                            </label>
-                        </div>
-
-                        @if (Route::has('password.request'))
-                            <a class="btn btn-link p-0" href="{{ route('password.request') }}">
-                                ¿Olvidaste tu contraseña?
-                            </a>
-                        @endif
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            Entrar
-                        </button>
-                    </div>
-                </form>
+    <form method="POST" action="{{ route('login.attempt') }}" class="mt-6 flex flex-col gap-4">
+        @csrf
+        <div>
+            <label for="email" class="{{ $ui::LABEL }}">{{ __('app.auth.email') }}</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="{{ $ui::INPUT }} py-2.5">
+        </div>
+        <div>
+            <div class="flex items-center justify-between">
+                <label for="password" class="{{ $ui::LABEL }}">{{ __('app.auth.password') }}</label>
+                <a href="{{ route('password.request') }}" class="mb-1.5 text-xs font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.forgot') }}</a>
+            </div>
+            <div class="relative">
+                <input id="password" name="password" type="password" required autocomplete="current-password" class="{{ $ui::INPUT }} py-2.5 pr-11">
+                @include('partials.eye-toggle')
             </div>
         </div>
-    </div>
+        <label class="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+            <input type="checkbox" name="remember" value="1" class="size-4 rounded accent-brand-600">
+            {{ __('app.auth.remember') }}
+        </label>
+        <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.login') }}</button>
+    </form>
+
+    @if ($guests)
+        <div class="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
+            <span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>{{ __('app.auth.or') }}<span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>
+        </div>
+
+        <form method="POST" action="{{ route('guest.start') }}">
+            @csrf
+            <button type="submit" class="{{ $ui::BTN_SECONDARY }} w-full py-2.5">
+                @include('partials.icon', ['name' => 'sparkles'])
+                {{ __('app.auth.guest_button') }}
+            </button>
+        </form>
+        <p class="mt-2 text-center text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.auth.guest_hint') }}</p>
+    @endif
+
+    @if ($registration)
+        <p class="mt-auto pt-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+            {{ __('app.auth.no_account') }}
+            <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.register_link') }}</a>
+        </p>
+    @endif
 @endsection

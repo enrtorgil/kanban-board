@@ -1,0 +1,185 @@
+@extends('layouts.app')
+
+@section('title', $project->name)
+
+@php
+    $ui = \App\Support\Ui::class;
+    $total = $project->statuses->sum(fn ($status) => $status->tasks->count());
+    $assignees = $project->statuses->flatMap->tasks->pluck('assignee')->filter()->unique('id')->sortBy('name')->values();
+    $hasUnassigned = $project->statuses->flatMap->tasks->contains(fn ($task) => $task->assignee_id === null);
+@endphp
+
+@section('breadcrumb')
+    @include('partials.breadcrumb', ['items' => [[__('app.nav.projects'), route('projects.index')], [$project->name, null]]])
+@endsection
+
+@section('content')
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex min-w-0 items-center gap-3">
+            <span class="grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold" style="background-color: {{ $project->color }}; color: {{ \App\Support\Colors::contrast($project->color) }}">
+                {{ Str::substr($project->key, 0, 2) }}
+            </span>
+            <div class="min-w-0">
+                <h1 class="truncate text-xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">{{ $project->name }}</h1>
+                <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                    {{ $project->key }} - {{ trans_choice('app.projects.tasks_count', $total, ['count' => $total]) }}
+                    @if ($project->isArchived())
+                        - <span class="text-amber-600 dark:text-amber-400">{{ __('app.projects.archived_badge') }}</span>
+                    @endif
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('projects.export', $project) }}" class="{{ $ui::BTN_SECONDARY }} px-2.5" title="{{ __('app.transfer.export') }}" aria-label="{{ __('app.transfer.export') }}">
+                @include('partials.icon', ['name' => 'download'])
+            </a>
+            <a href="{{ route('projects.edit', $project) }}" class="{{ $ui::BTN_SECONDARY }}">
+                @include('partials.icon', ['name' => 'cog'])
+                <span class="hidden sm:inline">{{ __('app.projects.settings') }}</span>
+            </a>
+            <button type="button" data-dialog-open="task-create" class="{{ $ui::BTN_PRIMARY }}">
+                @include('partials.icon', ['name' => 'plus'])
+                {{ __('app.tasks.create') }}
+            </button>
+        </div>
+    </div>
+
+    <div data-board-filters class="mt-5 flex flex-wrap items-center gap-2">
+        <label class="relative w-full sm:w-56">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">@include('partials.icon', ['name' => 'search'])</span>
+            <input type="search" data-filter-search placeholder="{{ __('app.board.search') }}" aria-label="{{ __('app.board.search') }}"
+                   class="w-full rounded-lg border-0 bg-white py-2 pl-9 pr-3 text-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-400 focus:ring-2 focus:ring-brand-500 dark:bg-white/5 dark:text-white dark:ring-white/10">
+        </label>
+
+        @if ($assignees->isNotEmpty() || $hasUnassigned)
+            <div class="flex items-center -space-x-1.5 pl-1">
+                @foreach ($assignees as $contact)
+                    <button type="button" data-filter-assignee="{{ $contact->id }}" aria-pressed="false" class="filter-avatar rounded-full transition hover:z-10 hover:-translate-y-0.5" title="{{ $contact->name }}">
+                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'class' => 'size-8', 'text' => 'text-[11px]'])
+                    </button>
+                @endforeach
+                @if ($hasUnassigned)
+                    <button type="button" data-filter-assignee="none" aria-pressed="false" class="filter-avatar rounded-full transition hover:z-10 hover:-translate-y-0.5" title="{{ __('app.tasks.unassigned') }}">
+                        <span class="grid size-8 place-items-center rounded-full bg-neutral-200 text-neutral-500 ring-2 ring-white dark:bg-neutral-700 dark:text-neutral-300 dark:ring-neutral-900">
+                            @include('partials.icon', ['name' => 'user'])
+                        </span>
+                    </button>
+                @endif
+            </div>
+        @endif
+
+        @php
+            $filterGroups = [
+                'type' => [__('app.tasks.type'), collect(\App\Enums\TaskType::cases())->map(fn ($c) => [$c->value, $c->label(), $c->color()])],
+                'priority' => [__('app.tasks.priority'), collect(\App\Enums\Priority::cases())->map(fn ($c) => [$c->value, $c->label(), $c->color()])],
+            ];
+            if ($project->labels->isNotEmpty()) {
+                $filterGroups['labels'] = [__('app.labels.title'), $project->labels->map(fn ($l) => [(string) $l->id, $l->name, $l->color])];
+            }
+        @endphp
+        @foreach ($filterGroups as $group => [$groupLabel, $options])
+            <div class="relative" data-dropdown>
+                <button type="button" data-dropdown-trigger data-filter-button="{{ $group }}"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-medium text-neutral-700 ring-1 ring-inset ring-neutral-300 transition hover:bg-neutral-50 dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-white/10">
+                    {{ $groupLabel }}
+                    <span data-filter-count class="hidden rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold text-white"></span>
+                    @include('partials.icon', ['name' => 'chevron-down', 'class' => 'size-3.5', 'stroke' => 2])
+                </button>
+                <div data-dropdown-menu data-keep-open class="{{ $ui::MENU }} left-0 max-h-72 overflow-y-auto">
+                    @foreach ($options as [$value, $text, $color])
+                        <label class="{{ $ui::MENU_ITEM }} cursor-pointer">
+                            <input type="checkbox" data-filter="{{ $group }}" value="{{ $value }}" class="size-4 rounded accent-brand-600">
+                            <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $color }}"></span>
+                            <span class="truncate">{{ $text }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+
+        <button type="button" data-filter-clear hidden class="{{ $ui::BTN_GHOST }}">
+            @include('partials.icon', ['name' => 'x'])
+            {{ __('app.board.clear_filters') }}
+        </button>
+    </div>
+
+    <div id="board" data-board data-project="{{ $project->id }}" data-move-url="{{ route('projects.board.move', $project) }}"
+         data-store-url="{{ route('projects.tasks.store', $project) }}" data-task-url="{{ url('projects/'.$project->id.'/tasks') }}"
+         data-delete-confirm="{{ __('app.tasks.delete_confirm') }}"
+         class="board -mx-4 mt-4 flex items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        @foreach ($project->statuses as $status)
+            <section data-column="{{ $status->id }}" data-wip="{{ $status->wip_limit }}" data-done="{{ $status->is_done ? 1 : 0 }}"
+                     class="board-column flex w-[17.5rem] shrink-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
+                <header class="flex items-center gap-2 px-3 pb-2 pt-3">
+                    <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
+                    <h2 class="column-name min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300" title="{{ $status->description ?: $status->name }}">{{ $status->name }}</h2>
+                    <span data-column-count class="column-count rounded-full bg-neutral-300/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
+                        {{ $status->tasks->count() }}{{ $status->wip_limit ? ' / '.$status->wip_limit : '' }}
+                    </span>
+                    @if ($status->is_done)
+                        <span class="text-green-600 dark:text-green-400" title="{{ __('app.statuses.done_badge') }}">@include('partials.icon', ['name' => 'check', 'class' => 'size-3.5', 'stroke' => 2.5])</span>
+                    @endif
+                    <button type="button" data-column-collapse class="column-collapse ml-auto rounded-md p-1 text-neutral-500 transition hover:bg-neutral-300/60 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
+                            aria-label="{{ __('app.board.collapse') }}" title="{{ __('app.board.collapse') }}">
+                        @include('partials.icon', ['name' => 'chevron-left', 'class' => 'size-4', 'stroke' => 2])
+                    </button>
+                </header>
+
+                <div data-column-cards class="column-cards flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
+                    @foreach ($status->tasks as $task)
+                        @include('projects.partials.card', ['task' => $task])
+                    @endforeach
+                </div>
+
+                <div class="column-footer px-2 pb-2">
+                    <form data-quick-add class="hidden">
+                        <textarea name="title" rows="2" maxlength="200" required placeholder="{{ __('app.board.quick_add_placeholder') }}"
+                                  class="block w-full resize-none rounded-lg border-0 bg-white px-3 py-2 text-sm shadow-sm ring-2 ring-brand-500 placeholder:text-neutral-400 focus:outline-none dark:bg-neutral-800 dark:text-white"></textarea>
+                        <div class="mt-1.5 flex items-center gap-1.5">
+                            <button type="submit" class="{{ $ui::BTN_PRIMARY }} px-3 py-1.5 text-xs">{{ __('app.board.quick_add_submit') }}</button>
+                            <button type="button" data-quick-add-cancel class="{{ $ui::BTN_GHOST }} text-xs">{{ __('app.common.cancel') }}</button>
+                        </div>
+                    </form>
+                    <button type="button" data-quick-add-open class="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium text-neutral-600 transition hover:bg-neutral-300/50 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white">
+                        @include('partials.icon', ['name' => 'plus'])
+                        {{ __('app.board.quick_add') }}
+                    </button>
+                </div>
+            </section>
+        @endforeach
+
+        <a href="{{ route('projects.edit', $project) }}" class="flex h-12 w-48 shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-neutral-300 text-sm font-medium text-neutral-500 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/10 dark:text-neutral-400 dark:hover:border-brand-500/50 dark:hover:text-brand-400">
+            @include('partials.icon', ['name' => 'plus'])
+            {{ __('app.statuses.add') }}
+        </a>
+    </div>
+
+    <p data-board-empty class="hidden py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.board.no_matches') }}</p>
+
+    {{-- Shared card menu: board.js places it next to the clicked card --}}
+    <div id="card-menu" role="menu" class="fixed z-[60] hidden w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-neutral-900">
+        <a data-card-open href="#" role="menuitem" class="{{ $ui::MENU_ITEM }}">
+            @include('partials.icon', ['name' => 'link'])
+            {{ __('app.board.open_task') }}
+        </a>
+        <p class="border-t border-neutral-100 px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:border-white/5 dark:text-neutral-400">{{ __('app.board.move_to') }}</p>
+        @foreach ($project->statuses as $status)
+            <button type="button" role="menuitem" data-card-move="{{ $status->id }}" class="{{ $ui::MENU_ITEM }}">
+                <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
+                <span class="truncate">{{ $status->name }}</span>
+            </button>
+        @endforeach
+        <div class="border-t border-neutral-100 dark:border-white/5">
+            <button type="button" role="menuitem" data-card-delete class="{{ $ui::MENU_ITEM }} text-red-600 dark:text-red-400">
+                @include('partials.icon', ['name' => 'trash'])
+                {{ __('app.common.delete') }}
+            </button>
+        </div>
+    </div>
+
+    @include('tasks.partials.create-dialog')
+@endsection
+
+@push('scripts')
+    <script defer src="{{ asset('js/board.js') }}?v={{ filemtime(public_path('js/board.js')) }}"></script>
+@endpush
