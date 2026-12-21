@@ -7,6 +7,7 @@
 
 @php($user = auth()->user())
 @php($navSections = \App\Support\Navigation::forUser($user))
+@php($alerts = \App\Support\Alerts::for($user))
 @php($menuItem = \App\Support\Ui::MENU_ITEM)
 
 <body class="min-h-screen bg-neutral-100 text-neutral-800 antialiased dark:bg-neutral-950 dark:text-neutral-200">
@@ -127,13 +128,17 @@
         </button>
         <a href="{{ route('dashboard') }}" class="focus:outline-none">@include('partials.logo')</a>
     </div>
-    @include('partials.theme-toggle')
+    <div class="flex items-center gap-1">
+        @include('partials.alerts')
+        @include('partials.theme-toggle')
+    </div>
 </header>
 
 <div class="lg:pl-72">
     <div class="mx-auto hidden max-w-[1720px] items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:flex lg:px-8">
         <div class="min-w-0">@yield('breadcrumb')</div>
         <div class="flex shrink-0 items-center gap-2">
+            @include('partials.alerts')
             @include('partials.theme-toggle')
             @include('partials.lang-dropdown')
         </div>

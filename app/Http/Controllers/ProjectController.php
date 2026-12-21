@@ -24,8 +24,8 @@ class ProjectController extends Controller
             ->withCount([
                 'tasks',
                 'tasks as done_count' => fn ($query) => $query->whereNotNull('completed_at'),
-                'tasks as overdue_count' => fn ($query) => $query->whereNull('completed_at')->whereDate('due_on', '<', today()),
             ])
+            ->orderByDesc('is_favorite')
             ->orderBy('name')
             ->get();
 
@@ -77,6 +77,19 @@ class ProjectController extends Controller
         $project->save();
 
         return redirect()->route('projects.index')->with('status', __($project->isArchived() ? 'app.projects.archived' : 'app.projects.restored'));
+    }
+
+    /** One favorite per user: it is the board shown on Home. */
+    public function favorite(Request $request, Project $project): RedirectResponse
+    {
+        $favorite = ! $project->is_favorite;
+
+        Project::withoutTimestamps(fn () => DB::transaction(function () use ($request, $project, $favorite) {
+            $request->user()->projects()->where('is_favorite', true)->update(['is_favorite' => false]);
+            $project->forceFill(['is_favorite' => $favorite])->save();
+        }));
+
+        return back()->with('status', __($favorite ? 'app.projects.favorited' : 'app.projects.unfavorited', ['name' => $project->name]));
     }
 
     public function destroy(Project $project): RedirectResponse

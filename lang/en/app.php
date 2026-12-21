@@ -26,7 +26,8 @@ return [
         'section_general' => 'General',
         'section_workspace' => 'Workspace',
         'section_settings' => 'Settings',
-        'dashboard' => 'Dashboard',
+        'dashboard' => 'Home',
+        'summary' => 'Summary',
         'projects' => 'Projects',
         'contacts' => 'Contacts',
         'settings' => 'Settings',
@@ -100,16 +101,29 @@ return [
         'claimed' => 'Your account is ready. Everything you did as a guest is saved.',
     ],
 
-    'dashboard' => [
-        'greeting' => 'Hello, :name',
-        'subtitle' => 'This is how your projects are going.',
-        'stats' => [
-            'projects' => 'Active projects',
-            'open' => 'Open tasks',
-            'done_week' => 'Done in 7 days',
-            'overdue' => 'Overdue',
-        ],
-        'recent_projects' => 'Recent projects',
+    'home' => [
+        'empty_hint' => 'The board of your favorite project shows up here. Start with one:',
+    ],
+
+    'alerts' => [
+        'title' => 'Alerts',
+        'count' => '{1} 1 alert|[2,*] :count alerts',
+        'empty' => 'All caught up: nothing needs your attention.',
+        'view_summary' => 'Open summary',
+        'overdue' => 'overdue since :date',
+        'today' => 'due today',
+        'tomorrow' => 'due tomorrow',
+        'wip' => 'over its limit: :count/:limit',
+    ],
+
+    'summary' => [
+        'digest' => 'You have :open across :projects (:overdue) and :done in the last 7 days.',
+        'open' => '{0} no open tasks|{1} 1 open task|[2,*] :count open tasks',
+        'projects' => '{1} 1 project|[2,*] :count projects',
+        'overdue' => '{0} none overdue|{1} 1 overdue|[2,*] :count overdue',
+        'done' => '{0} none done|{1} 1 done|[2,*] :count done',
+        'your_projects' => 'Your projects',
+        'favorite' => 'Favorite',
         'view_all' => 'View all',
         'due_soon' => 'Due in the next 7 days',
         'nothing_due' => 'Nothing due soon.',
@@ -119,6 +133,10 @@ return [
 
     'projects' => [
         'subtitle' => 'Each project has its own board, columns and labels.',
+        'favorite' => 'Mark as favorite: it opens on Home',
+        'unfavorite' => 'Remove from favorites',
+        'favorited' => ':name opens on Home now.',
+        'unfavorited' => ':name is no longer your favorite.',
         'new' => 'New project',
         'new_hint' => 'Give it a name and a key: task numbers will look like KEY-1.',
         'create' => 'Create project',
@@ -143,7 +161,6 @@ return [
         'sample_created' => 'Sample project created.',
         'export_all' => 'Export all',
         'tasks_count' => '{0} No tasks|{1} 1 task|[2,*] :count tasks',
-        'overdue' => 'Overdue tasks',
         'overdue_count' => ':count overdue',
         'danger_zone' => 'Danger zone',
         'archive' => 'Archive',

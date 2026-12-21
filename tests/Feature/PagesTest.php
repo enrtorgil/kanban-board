@@ -18,7 +18,7 @@ class PagesTest extends TestCase
         $contact = $admin->contacts()->first();
 
         foreach ([
-            '/dashboard', '/projects', '/projects?archived=1', '/projects/create',
+            '/dashboard', '/summary', '/projects', '/projects?archived=1', '/projects/create',
             "/projects/{$project->id}", "/projects/{$project->id}/settings",
             "/projects/{$project->id}/tasks/1", "/projects/{$project->id}/tasks/6",
             '/contacts', '/contacts/create', "/contacts/{$contact->id}/edit",
@@ -26,6 +26,19 @@ class PagesTest extends TestCase
         ] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();
         }
+    }
+
+    public function test_home_without_projects_shows_the_empty_state(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/dashboard')->assertOk()->assertViewIs('home');
+    }
+
+    public function test_language_can_be_saved_on_its_own(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->put('/settings', ['locale' => 'es'])->assertSessionHasNoErrors();
+        $this->assertSame('es', $user->refresh()->locale);
     }
 
     public function test_auth_pages_render_for_visitors(): void

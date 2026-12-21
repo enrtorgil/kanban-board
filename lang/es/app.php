@@ -27,6 +27,7 @@ return [
         'section_workspace' => 'Espacio de trabajo',
         'section_settings' => 'Configuración',
         'dashboard' => 'Inicio',
+        'summary' => 'Resumen',
         'projects' => 'Proyectos',
         'contacts' => 'Contactos',
         'settings' => 'Configuración',
@@ -100,16 +101,29 @@ return [
         'claimed' => 'Tu cuenta está lista. Todo lo que hiciste como invitado se ha guardado.',
     ],
 
-    'dashboard' => [
-        'greeting' => 'Hola, :name',
-        'subtitle' => 'Así van tus proyectos.',
-        'stats' => [
-            'projects' => 'Proyectos activos',
-            'open' => 'Tareas abiertas',
-            'done_week' => 'Hechas en 7 días',
-            'overdue' => 'Vencidas',
-        ],
-        'recent_projects' => 'Proyectos recientes',
+    'home' => [
+        'empty_hint' => 'Aquí aparece el tablero de tu proyecto favorito. Empieza con uno:',
+    ],
+
+    'alerts' => [
+        'title' => 'Avisos',
+        'count' => '{1} 1 aviso|[2,*] :count avisos',
+        'empty' => 'Todo al día: nada requiere tu atención.',
+        'view_summary' => 'Ver resumen',
+        'overdue' => 'vencida desde el :date',
+        'today' => 'vence hoy',
+        'tomorrow' => 'vence mañana',
+        'wip' => 'supera su límite: :count/:limit',
+    ],
+
+    'summary' => [
+        'digest' => 'Tienes :open en :projects (:overdue) y :done en los últimos 7 días.',
+        'open' => '{0} ninguna tarea abierta|{1} 1 tarea abierta|[2,*] :count tareas abiertas',
+        'projects' => '{1} 1 proyecto|[2,*] :count proyectos',
+        'overdue' => '{0} ninguna vencida|{1} 1 vencida|[2,*] :count vencidas',
+        'done' => '{0} ninguna terminada|{1} 1 terminada|[2,*] :count terminadas',
+        'your_projects' => 'Tus proyectos',
+        'favorite' => 'Favorito',
         'view_all' => 'Ver todos',
         'due_soon' => 'Vencen en los próximos 7 días',
         'nothing_due' => 'Nada vence pronto.',
@@ -119,6 +133,10 @@ return [
 
     'projects' => [
         'subtitle' => 'Cada proyecto tiene su tablero, columnas y etiquetas.',
+        'favorite' => 'Marcar como favorito: se abre en Inicio',
+        'unfavorite' => 'Quitar de favoritos',
+        'favorited' => ':name se abre ahora en Inicio.',
+        'unfavorited' => ':name ya no es tu favorito.',
         'new' => 'Nuevo proyecto',
         'new_hint' => 'Dale un nombre y una clave: las tareas se numerarán como CLAVE-1.',
         'create' => 'Crear proyecto',
@@ -143,7 +161,6 @@ return [
         'sample_created' => 'Proyecto de ejemplo creado.',
         'export_all' => 'Exportar todo',
         'tasks_count' => '{0} Sin tareas|{1} 1 tarea|[2,*] :count tareas',
-        'overdue' => 'Tareas vencidas',
         'overdue_count' => '{1} 1 vencida|[2,*] :count vencidas',
         'danger_zone' => 'Zona peligrosa',
         'archive' => 'Archivar',

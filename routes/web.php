@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\GuestController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -8,7 +9,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NavOrderController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatusController;
 use App\Http\Controllers\SubtaskController;
+use App\Http\Controllers\SummaryController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -43,7 +45,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/dashboard', HomeController::class)->name('dashboard');
+    Route::get('/summary', SummaryController::class)->name('summary');
+    Route::post('/alerts/seen', [AlertController::class, 'seen'])->name('alerts.seen');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -81,6 +85,7 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
         Route::put('/', [ProjectController::class, 'update'])->name('update');
         Route::delete('/', [ProjectController::class, 'destroy'])->name('destroy');
         Route::patch('/archive', [ProjectController::class, 'archive'])->name('archive');
+        Route::patch('/favorite', [ProjectController::class, 'favorite'])->name('favorite');
         Route::get('/export', [TransferController::class, 'export'])->name('export');
 
         Route::post('/statuses', [StatusController::class, 'store'])->name('statuses.store');

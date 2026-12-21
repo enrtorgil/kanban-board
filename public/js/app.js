@@ -43,6 +43,16 @@ document.addEventListener('click', (event) => {
     });
 });
 
+// Alerts bell: opening it marks the current alerts as seen
+document.querySelectorAll('[data-alerts] [data-dropdown-trigger]').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+        const badges = [...document.querySelectorAll('[data-alerts-badge]')];
+        if (badges.every((badge) => badge.hidden)) return;
+        badges.forEach((badge) => { badge.hidden = true; });
+        window.api('POST', trigger.closest('[data-alerts]').dataset.seenUrl).catch(() => {});
+    });
+});
+
 // Dialogs by id: <button data-dialog-open="id">, and data-dialog-close inside
 document.addEventListener('click', (event) => {
     const opener = event.target.closest('[data-dialog-open]');

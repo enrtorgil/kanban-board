@@ -31,6 +31,7 @@ class User extends Authenticatable implements HasLocalePreference
         'locale' => null,
         'palette' => null,
         'nav_order' => null,
+        'seen_alerts' => null,
         'last_seen_at' => null,
     ];
 
@@ -67,6 +68,7 @@ class User extends Authenticatable implements HasLocalePreference
             'is_active' => 'boolean',
             'is_guest' => 'boolean',
             'nav_order' => 'array',
+            'seen_alerts' => 'array',
         ];
     }
 

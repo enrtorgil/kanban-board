@@ -15,6 +15,7 @@ return new class extends Migration
             $table->string('key', 10);
             $table->text('description')->nullable();
             $table->string('color', 7);
+            $table->boolean('is_favorite')->default(false);
             $table->date('starts_on')->nullable();
             $table->date('ends_on')->nullable();
             $table->unsignedInteger('next_number')->default(1);

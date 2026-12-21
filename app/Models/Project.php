@@ -17,6 +17,11 @@ class Project extends Model
     use HasFactory;
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['is_favorite' => false];
+
+    /**
      * @var list<string>
      */
     protected $fillable = ['name', 'key', 'description', 'color', 'starts_on', 'ends_on'];
@@ -27,6 +32,7 @@ class Project extends Model
             'starts_on' => 'date',
             'ends_on' => 'date',
             'archived_at' => 'datetime',
+            'is_favorite' => 'boolean',
             'next_number' => 'integer',
         ];
     }
@@ -59,6 +65,12 @@ class Project extends Model
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
+    }
+
+    /** Project shown on Home: the favorite if it is active, else the last one touched. */
+    public static function home(User $user): ?self
+    {
+        return $user->projects()->active()->orderByDesc('is_favorite')->latest('updated_at')->first();
     }
 
     /** Reserves the next task number atomically so two quick adds never share a key. */

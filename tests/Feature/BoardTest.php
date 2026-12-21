@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Alerts;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -113,5 +114,32 @@ class BoardTest extends TestCase
 
         $this->assertModelMissing($todo);
         $this->assertSame($doing->id, $task->refresh()->status_id);
+    }
+
+    public function test_home_opens_the_favorite_board_and_only_one_is_kept(): void
+    {
+        $other = Project::factory()->withColumns()->for($this->user)->create(['key' => 'OPS', 'updated_at' => now()->addMinute()]);
+
+        $this->actingAs($this->user)->patch("/projects/{$other->id}/favorite")->assertRedirect();
+        $this->actingAs($this->user)->patch("/projects/{$this->project->id}/favorite")->assertRedirect();
+
+        $this->assertTrue($this->project->refresh()->is_favorite);
+        $this->assertFalse($other->refresh()->is_favorite);
+        $this->actingAs($this->user)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('project', fn (Project $project) => $project->is($this->project));
+    }
+
+    public function test_alerts_point_to_due_tasks_until_they_are_seen(): void
+    {
+        $task = Task::factory()->in($this->project)->create(['due_on' => today()->subDay()]);
+
+        $alerts = Alerts::for($this->user);
+        $this->assertSame(['overdue'], $alerts->pluck('kind')->all());
+        $this->assertStringEndsWith("/projects/{$this->project->id}/tasks/{$task->number}", $alerts->first()['url']);
+        $this->assertSame(1, Alerts::unseen($this->user, $alerts));
+
+        $this->actingAs($this->user)->postJson('/alerts/seen')->assertOk();
+        $this->assertSame(0, Alerts::unseen($this->user->refresh(), Alerts::for($this->user)));
     }
 }

@@ -7,6 +7,7 @@
     $total = $project->statuses->sum(fn ($status) => $status->tasks->count());
     $assignees = $project->statuses->flatMap->tasks->pluck('assignee')->filter()->unique('id')->sortBy('name')->values();
     $hasUnassigned = $project->statuses->flatMap->tasks->contains(fn ($task) => $task->assignee_id === null);
+    $favoriteLabel = $project->is_favorite ? __('app.projects.unfavorite') : __('app.projects.favorite');
 @endphp
 
 @section('breadcrumb')
@@ -30,6 +31,13 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
+            <form method="POST" action="{{ route('projects.favorite', $project) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="{{ $ui::BTN_SECONDARY }} px-2.5 {{ $project->is_favorite ? 'text-amber-500 dark:text-amber-400' : '' }}" title="{{ $favoriteLabel }}" aria-label="{{ $favoriteLabel }}" aria-pressed="{{ $project->is_favorite ? 'true' : 'false' }}">
+                    @include('partials.star', ['filled' => $project->is_favorite])
+                </button>
+            </form>
             <a href="{{ route('projects.export', $project) }}" class="{{ $ui::BTN_SECONDARY }} px-2.5" title="{{ __('app.transfer.export') }}" aria-label="{{ __('app.transfer.export') }}">
                 @include('partials.icon', ['name' => 'download'])
             </a>
