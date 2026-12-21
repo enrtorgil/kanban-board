@@ -10,7 +10,7 @@
         document.documentElement.classList.add('dark');
     }
 </script>
-<link rel="preload" href="{{ asset('fonts/instrument-sans-latin-400.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ asset('fonts/figtree-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/custom.css') }}?v={{ filemtime(public_path('css/custom.css')) }}">
 <style nonce="{{ Vite::cspNonce() }}">{!! \App\Support\BrandPalette::css() !!}</style>
