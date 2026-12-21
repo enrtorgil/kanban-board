@@ -504,6 +504,25 @@ input[type='search']::-webkit-search-cancel-button {
     outline-offset: 2px;
 }
 
+/* ═══════════════════════ DATATABLE ═══════════════════════ */
+
+.datatable-sort path {
+    opacity: 0.3;
+}
+
+[aria-sort="ascending"] .datatable-sort .sort-up,
+[aria-sort="descending"] .datatable-sort .sort-down {
+    opacity: 1;
+}
+
+th[aria-sort] [data-datatable-sort] {
+    color: var(--color-neutral-900);
+}
+
+.dark th[aria-sort] [data-datatable-sort] {
+    color: #fff;
+}
+
 /* ═══════════════════════ BOARD ═══════════════════════ */
 
 .board {

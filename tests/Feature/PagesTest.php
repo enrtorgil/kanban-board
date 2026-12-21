@@ -21,7 +21,7 @@ class PagesTest extends TestCase
             '/dashboard', '/summary', '/projects', '/projects?archived=1', '/projects/create',
             "/projects/{$project->id}", "/projects/{$project->id}/settings",
             "/projects/{$project->id}/tasks/1", "/projects/{$project->id}/tasks/6",
-            '/contacts', '/contacts/create', "/contacts/{$contact->id}/edit",
+            '/contacts', '/contacts?new=1', "/contacts/{$contact->id}/edit",
             '/settings', '/profile', '/admin/users',
         ] as $url) {
             $this->actingAs($admin)->get($url)->assertOk();

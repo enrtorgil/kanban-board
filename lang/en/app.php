@@ -353,7 +353,6 @@ return [
         'photo_invalid' => 'The image could not be read.',
         'notes' => 'Notes',
         'open_tasks' => 'Open tasks',
-        'open_count' => '{0} No open tasks|{1} 1 open|[2,*] :count open',
         'no_open_tasks' => 'No open tasks assigned.',
         'empty_title' => 'No contacts yet',
         'empty_body' => 'Add the people who work on your projects to assign them tasks.',

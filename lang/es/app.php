@@ -353,7 +353,6 @@ return [
         'photo_invalid' => 'No se ha podido leer la imagen.',
         'notes' => 'Notas',
         'open_tasks' => 'Tareas abiertas',
-        'open_count' => '{0} Sin tareas abiertas|{1} 1 abierta|[2,*] :count abiertas',
         'no_open_tasks' => 'No tiene tareas abiertas.',
         'empty_title' => 'Aún no hay contactos',
         'empty_body' => 'Añade a las personas que trabajan en tus proyectos para asignarles tareas.',

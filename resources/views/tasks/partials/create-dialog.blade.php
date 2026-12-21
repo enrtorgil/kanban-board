@@ -50,7 +50,7 @@
                         @endforeach
                     </select>
                     @if ($contacts->isEmpty())
-                        <p class="{{ $ui::HINT }}">{!! __('app.tasks.no_contacts', ['link' => '<a href="'.e(route('contacts.create')).'" class="font-medium text-brand-600 hover:underline dark:text-brand-400">'.e(__('app.contacts.new')).'</a>']) !!}</p>
+                        <p class="{{ $ui::HINT }}">{!! __('app.tasks.no_contacts', ['link' => '<a href="'.e(route('contacts.index', ['new' => 1])).'" class="font-medium text-brand-600 hover:underline dark:text-brand-400">'.e(__('app.contacts.new')).'</a>']) !!}</p>
                     @endif
                 </div>
                 <div>

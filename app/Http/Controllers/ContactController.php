@@ -26,11 +26,6 @@ class ContactController extends Controller
         return view('contacts.index', ['contacts' => $contacts]);
     }
 
-    public function create(): View
-    {
-        return view('contacts.create', ['contact' => new Contact(['color' => Colors::random()])]);
-    }
-
     public function store(Request $request): RedirectResponse
     {
         if ($request->user()->contacts()->count() >= self::MAX) {

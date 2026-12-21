@@ -13,8 +13,6 @@
         return template.content.firstElementChild;
     };
 
-    document.querySelector('dialog[data-open-on-load]')?.showModal();
-
     // Columns fill the viewport below the board's top edge
     const fit = () => board.style.setProperty('--board-top', `${board.getBoundingClientRect().top + window.scrollY}px`);
     fit();

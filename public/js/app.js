@@ -66,6 +66,8 @@ document.addEventListener('click', (event) => {
     event.target.closest('[data-dialog-close]')?.closest('dialog')?.close();
 });
 
+document.querySelector('dialog[data-open-on-load]')?.showModal();
+
 // A click on the backdrop closes the dialog
 document.addEventListener('mousedown', (event) => {
     if (event.target.tagName === 'DIALOG' && event.target.open) {
@@ -119,6 +121,89 @@ document.addEventListener('input', (event) => {
     document.querySelector(`[data-list-empty="${name}"]`)?.classList.toggle('hidden', visible > 0);
 });
 
+// Datatables: search, sortable headers, page size and pager over server-rendered rows
+document.querySelectorAll('[data-datatable]').forEach((root) => {
+    const body = root.querySelector('tbody');
+    const rows = [...body.rows];
+    const headers = [...root.querySelectorAll('thead th')];
+    const search = root.querySelector('[data-datatable-search]');
+    const size = root.querySelector('[data-datatable-size]');
+    const info = root.querySelector('[data-datatable-info]');
+    const pager = root.querySelector('[data-datatable-pager]');
+    const empty = root.querySelector('[data-datatable-empty]');
+    const collator = new Intl.Collator(document.documentElement.lang, { numeric: true, sensitivity: 'base' });
+    const value = (row, index) => row.cells[index].dataset.value ?? row.cells[index].textContent.trim();
+    let sort = headers.findIndex((th) => th.hasAttribute('aria-sort'));
+    let direction = headers[sort]?.getAttribute('aria-sort') === 'descending' ? -1 : 1;
+    let page = 0;
+
+    const button = (label, target, { current = false, disabled = false, aria = null } = {}) => {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = label;
+        el.disabled = disabled;
+        if (aria) el.setAttribute('aria-label', aria);
+        if (current) el.setAttribute('aria-current', 'page');
+        el.className = 'grid h-8 min-w-8 place-items-center rounded-md px-2 text-sm font-medium tabular-nums transition '
+            + (current ? 'bg-brand-600 text-white' : 'text-neutral-600 hover:bg-neutral-100 disabled:pointer-events-none disabled:opacity-40 dark:text-neutral-300 dark:hover:bg-white/5');
+        el.addEventListener('click', () => { page = target; render(); });
+        return el;
+    };
+
+    const pageButtons = (pages) => {
+        if (pages < 2) return [];
+        const numbers = [...Array(pages).keys()].filter((p) => p === 0 || p === pages - 1 || Math.abs(p - page) <= 1);
+        const items = [button('‹', page - 1, { disabled: page === 0, aria: root.dataset.prev })];
+        numbers.forEach((p, i) => {
+            if (i && p - numbers[i - 1] > 1) {
+                const gap = document.createElement('span');
+                gap.textContent = '…';
+                gap.className = 'px-1 text-neutral-400';
+                items.push(gap);
+            }
+            items.push(button(String(p + 1), p, { current: p === page }));
+        });
+        items.push(button('›', page + 1, { disabled: page === pages - 1, aria: root.dataset.next }));
+        return items;
+    };
+
+    const render = () => {
+        const term = search.value.trim().toLowerCase();
+        const list = rows.filter((row) => row.dataset.search.includes(term));
+        if (sort >= 0) {
+            list.sort((a, b) => {
+                const x = value(a, sort);
+                const y = value(b, sort);
+                if (x === '' || y === '') return (x === '') - (y === '');
+                return collator.compare(x, y) * direction;
+            });
+        }
+        const perPage = Number(size.value);
+        const pages = Math.max(1, Math.ceil(list.length / perPage));
+        page = Math.min(page, pages - 1);
+        const from = page * perPage;
+        body.replaceChildren(...list.slice(from, from + perPage));
+        empty.hidden = list.length > 0;
+        info.textContent = list.length
+            ? root.dataset.info.replace(':total', list.length).replace(':from', from + 1).replace(':to', Math.min(from + perPage, list.length))
+            : '';
+        pager.replaceChildren(...pageButtons(pages));
+    };
+
+    headers.forEach((th, index) => {
+        th.querySelector('[data-datatable-sort]')?.addEventListener('click', () => {
+            direction = sort === index ? -direction : 1;
+            sort = index;
+            headers.forEach((other) => other.removeAttribute('aria-sort'));
+            th.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+            render();
+        });
+    });
+    search.addEventListener('input', () => { page = 0; render(); });
+    size.addEventListener('change', () => { page = 0; render(); });
+    render();
+});
+
 // Contact photo: preview the chosen file before saving
 document.querySelectorAll('[data-photo-field]').forEach((field) => {
     const input = field.querySelector('[data-photo-input]');
@@ -159,6 +244,7 @@ document.addEventListener('change', (event) => {
 
 // Textareas that grow with their content
 const autosize = (textarea) => {
+    if (!textarea.offsetParent) return;
     textarea.style.height = 'auto';
     textarea.style.height = `${textarea.scrollHeight + 2}px`;
 };
