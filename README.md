@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/img/readme/kanban-board-dark-theme.png">
-  <img src="public/img/readme/kanban-board-light-theme.png" alt="KanbanBoard" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.gif">
+  <img src="docs/readme/banner-light.gif" alt="KanbanBoard" width="100%">
 </picture>
 
 Open-source, Jira-style kanban board. Plan projects in columns, track every task and keep your data yours: use it with an account, as a guest, or move whole projects between installations as JSON.
