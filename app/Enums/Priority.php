@@ -26,14 +26,14 @@ enum Priority: string
         };
     }
 
-    public function icon(): string
+    /** Filled signal bars out of three; the highest priority is drawn as an alert instead. */
+    public function bars(): int
     {
         return match ($this) {
-            self::Highest => 'm4.5 12.75 7.5-7.5 7.5 7.5m-15 6 7.5-7.5 7.5 7.5',
-            self::High => 'm4.5 15.75 7.5-7.5 7.5 7.5',
-            self::Medium => 'M4.5 9.75h15m-15 4.5h15',
-            self::Low => 'm19.5 8.25-7.5 7.5-7.5-7.5',
-            self::Lowest => 'm4.5 5.25 7.5 7.5 7.5-7.5m-15 6 7.5 7.5 7.5-7.5',
+            self::Highest, self::High => 3,
+            self::Medium => 2,
+            self::Low => 1,
+            self::Lowest => 0,
         };
     }
 

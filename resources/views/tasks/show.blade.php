@@ -185,7 +185,7 @@
                             <select id="field-assignee" data-task-field="assignee_id" data-searchable class="{{ $ui::INPUT }}">
                                 <option value="">{{ __('app.tasks.unassigned') }}</option>
                                 @foreach ($contacts as $contact)
-                                    <option value="{{ $contact->id }}" data-dot="{{ $contact->color }}" @selected($task->assignee_id === $contact->id)>{{ $contact->name }}</option>
+                                    <option value="{{ $contact->id }}" data-icon="{{ view('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]'])->render() }}" @selected($task->assignee_id === $contact->id)>{{ $contact->name }}</option>
                                 @endforeach
                             </select>
                         </dd>

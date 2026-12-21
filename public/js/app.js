@@ -568,6 +568,17 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
         return dot;
     };
 
+    // Options carry either a color dot or icon markup rendered by the server
+    const markFor = ({ dot, icon }) => {
+        if (icon) {
+            const mark = document.createElement('span');
+            mark.className = 'ss-dot ss-icon';
+            mark.innerHTML = icon;
+            return mark;
+        }
+        return dot ? dotFor(dot) : null;
+    };
+
     const enhance = (select) => {
         if (select.dataset.ssReady) return;
         select.dataset.ssReady = '1';
@@ -608,13 +619,14 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
         root.append(button, panel);
 
         let active = -1;
-        const options = () => Array.from(select.options).map((o) => ({ value: o.value, label: o.text, dot: o.dataset.dot || '' }));
+        const options = () => Array.from(select.options).map((o) => ({ value: o.value, label: o.text, dot: o.dataset.dot || '', icon: o.dataset.icon || '' }));
 
         const syncButton = () => {
             const selected = select.options[select.selectedIndex];
             value.textContent = selected ? selected.text : '';
             button.querySelector('.ss-dot')?.remove();
-            if (selected?.dataset.dot) button.insertBefore(dotFor(selected.dataset.dot), button.querySelector('.ss-caret'));
+            const mark = selected && markFor(selected.dataset);
+            if (mark) button.insertBefore(mark, button.querySelector('.ss-caret'));
         };
 
         const render = () => {
@@ -629,7 +641,8 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
                 const li = document.createElement('li');
                 li.className = `ss-option${o.value === select.value ? ' is-selected' : ''}${i === active ? ' is-active' : ''}`;
                 li.textContent = o.label;
-                if (o.dot) li.prepend(dotFor(o.dot));
+                const mark = markFor(o);
+                if (mark) li.prepend(mark);
                 li.dataset.value = o.value;
                 li.setAttribute('role', 'option');
                 list.appendChild(li);

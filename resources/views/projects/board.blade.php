@@ -96,7 +96,11 @@
                     @foreach ($options as [$value, $text, $color])
                         <label class="{{ $ui::MENU_ITEM }} cursor-pointer">
                             <input type="checkbox" data-filter="{{ $group }}" value="{{ $value }}" class="size-4 rounded accent-brand-600">
-                            <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $color }}"></span>
+                            @if ($group === 'priority')
+                                @include('partials.priority-icon', ['priority' => \App\Enums\Priority::from($value)])
+                            @else
+                                <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $color }}"></span>
+                            @endif
                             <span class="truncate">{{ $text }}</span>
                         </label>
                     @endforeach

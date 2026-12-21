@@ -334,6 +334,13 @@ input[type='search']::-webkit-search-cancel-button {
     border-radius: 9999px;
 }
 
+.ss-icon {
+    display: inline-flex;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+}
+
 .ss-empty {
     padding: 0.625rem;
     font-size: 0.8125rem;
