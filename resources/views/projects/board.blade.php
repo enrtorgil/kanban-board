@@ -168,23 +168,61 @@
     <p data-board-empty class="hidden py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.board.no_matches') }}</p>
 
     {{-- Shared card menu: board.js places it next to the clicked card --}}
-    <div id="card-menu" role="menu" class="fixed z-[60] hidden w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-neutral-900">
-        <a data-card-open href="#" role="menuitem" class="{{ $ui::MENU_ITEM }}">
-            @include('partials.icon', ['name' => 'link'])
-            {{ __('app.board.open_task') }}
-        </a>
-        <p class="border-t border-neutral-100 px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:border-white/5 dark:text-neutral-400">{{ __('app.board.move_to') }}</p>
-        @foreach ($project->statuses as $status)
-            <button type="button" role="menuitem" data-card-move="{{ $status->id }}" class="{{ $ui::MENU_ITEM }}">
-                <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
-                <span class="truncate">{{ $status->name }}</span>
+    <div id="card-menu" role="menu" class="fixed z-[60] hidden w-60 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-neutral-900">
+        <div data-card-view="main">
+            <a data-card-open href="#" role="menuitem" class="{{ $ui::MENU_ITEM }}">
+                @include('partials.icon', ['name' => 'link'])
+                {{ __('app.board.open_task') }}
+            </a>
+            <p class="border-t border-neutral-100 px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:border-white/5 dark:text-neutral-400">{{ __('app.board.move_to') }}</p>
+            @foreach ($project->statuses as $status)
+                <button type="button" role="menuitem" data-card-move="{{ $status->id }}" class="{{ $ui::MENU_ITEM }}">
+                    <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
+                    <span class="truncate">{{ $status->name }}</span>
+                </button>
+            @endforeach
+            <div class="border-t border-neutral-100 dark:border-white/5">
+                <button type="button" role="menuitem" aria-haspopup="menu" data-card-view-open="assign" class="{{ $ui::MENU_ITEM }}">
+                    @include('partials.icon', ['name' => 'user'])
+                    <span class="flex-1">{{ __('app.board.assign_to') }}</span>
+                    <span data-card-assignee class="max-w-24 truncate text-xs text-neutral-400"></span>
+                    @include('partials.icon', ['name' => 'chevron-right', 'class' => 'size-3.5 text-neutral-400'])
+                </button>
+            </div>
+            <div class="border-t border-neutral-100 dark:border-white/5">
+                <button type="button" role="menuitem" data-card-delete class="{{ $ui::MENU_ITEM }} text-red-600 dark:text-red-400">
+                    @include('partials.icon', ['name' => 'trash'])
+                    {{ __('app.common.delete') }}
+                </button>
+            </div>
+        </div>
+
+        <div data-card-view="assign" hidden>
+            <button type="button" data-card-view-open="main"
+                    class="-mt-1 flex w-full items-center gap-1.5 border-b border-neutral-100 px-3.5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/5 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white">
+                @include('partials.icon', ['name' => 'chevron-left', 'class' => 'size-3.5', 'stroke' => 2])
+                {{ __('app.board.assign_to') }}
             </button>
-        @endforeach
-        <div class="border-t border-neutral-100 dark:border-white/5">
-            <button type="button" role="menuitem" data-card-delete class="{{ $ui::MENU_ITEM }} text-red-600 dark:text-red-400">
-                @include('partials.icon', ['name' => 'trash'])
-                {{ __('app.common.delete') }}
-            </button>
+            <div class="max-h-64 overflow-y-auto py-1">
+                <button type="button" role="menuitemradio" data-card-assign="" class="{{ $ui::MENU_ITEM }}">
+                    <span class="grid size-5 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-400 dark:bg-white/10">@include('partials.icon', ['name' => 'user', 'class' => 'size-3'])</span>
+                    <span data-name class="truncate">{{ __('app.tasks.unassigned') }}</span>
+                    <span data-check hidden class="ml-auto text-brand-600 dark:text-brand-400">@include('partials.icon', ['name' => 'check', 'stroke' => 2])</span>
+                </button>
+                @foreach ($contacts as $contact)
+                    <button type="button" role="menuitemradio" data-card-assign="{{ $contact->id }}" class="{{ $ui::MENU_ITEM }}">
+                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]', 'title' => null, 'guest' => false])
+                        <span data-name class="truncate">{{ $contact->name }}</span>
+                        <span data-check hidden class="ml-auto text-brand-600 dark:text-brand-400">@include('partials.icon', ['name' => 'check', 'stroke' => 2])</span>
+                    </button>
+                @endforeach
+                @if ($contacts->isEmpty())
+                    <p class="px-3.5 py-2 text-xs text-neutral-500 dark:text-neutral-400">
+                        {{ __('app.board.no_contacts') }}
+                        <a href="{{ route('contacts.index', ['new' => 1]) }}" class="font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.contacts.new') }}</a>
+                    </p>
+                @endif
+            </div>
         </div>
     </div>
 

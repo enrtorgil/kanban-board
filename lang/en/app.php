@@ -199,6 +199,8 @@ return [
         'quick_add_submit' => 'Add',
         'open_task' => 'Open task',
         'move_to' => 'Move to',
+        'assign_to' => 'Assign to',
+        'no_contacts' => 'You have no contacts yet.',
     ],
 
     'statuses' => [

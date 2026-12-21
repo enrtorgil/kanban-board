@@ -1,4 +1,4 @@
-// Kanban board: drag and drop, quick add, filters, collapsible columns and the card menu.
+// Kanban board: drag and drop, quick add, filters, collapsible columns and the card menu (move, assign, delete).
 (function () {
     const board = document.querySelector('[data-board]');
     if (!board) return;
@@ -191,23 +191,44 @@
         menuCard = null;
     };
 
-    const openMenu = (card, button) => {
-        menuCard = card;
-        const current = card.closest('[data-column]').dataset.column;
-        menu.querySelector('[data-card-open]').href = card.dataset.href;
-        menu.querySelectorAll('[data-card-move]').forEach((item) => {
-            item.disabled = item.dataset.cardMove === current;
-            item.classList.toggle('opacity-40', item.disabled);
-        });
-        menu.classList.remove('hidden');
+    let menuButton = null;
+
+    const placeMenu = () => {
         const margin = 8;
-        const btn = button.getBoundingClientRect();
+        const btn = menuButton.getBoundingClientRect();
         const box = menu.getBoundingClientRect();
         const left = Math.min(Math.max(btn.right - box.width, margin), window.innerWidth - box.width - margin);
         let top = btn.bottom + 4;
         if (top + box.height > window.innerHeight - margin) top = Math.max(margin, btn.top - box.height - 4);
         menu.style.left = `${left}px`;
         menu.style.top = `${top}px`;
+    };
+
+    const showView = (name) => {
+        menu.querySelectorAll('[data-card-view]').forEach((view) => { view.hidden = view.dataset.cardView !== name; });
+        placeMenu();
+    };
+
+    const openMenu = (card, button) => {
+        menuCard = card;
+        menuButton = button;
+        const current = card.closest('[data-column]').dataset.column;
+        const assignee = card.dataset.assignee === 'none' ? '' : card.dataset.assignee;
+        menu.querySelector('[data-card-open]').href = card.dataset.href;
+        menu.querySelectorAll('[data-card-move]').forEach((item) => {
+            item.disabled = item.dataset.cardMove === current;
+            item.classList.toggle('opacity-40', item.disabled);
+        });
+        menu.querySelectorAll('[data-card-assign]').forEach((item) => {
+            const on = item.dataset.cardAssign === assignee;
+            item.setAttribute('aria-checked', on ? 'true' : 'false');
+            item.querySelector('[data-check]').hidden = !on;
+        });
+        menu.querySelector('[data-card-assignee]').textContent = assignee
+            ? menu.querySelector(`[data-card-assign="${assignee}"] [data-name]`)?.textContent ?? ''
+            : '';
+        menu.classList.remove('hidden');
+        showView('main');
     };
 
     const moveViaMenu = (card, statusId) => {
@@ -221,6 +242,17 @@
                 if (!matches(fresh)) fresh.classList.add('hidden');
                 refresh(from);
                 refresh(to);
+            })
+            .catch(() => {});
+    };
+
+    const assignViaMenu = (card, contactId) => {
+        if ((card.dataset.assignee === 'none' ? '' : card.dataset.assignee) === contactId) return;
+        window.api('PATCH', taskUrl(card.dataset.card), { assignee_id: contactId === '' ? null : Number(contactId) })
+            .then((data) => {
+                const fresh = fromHtml(data.card);
+                card.replaceWith(fresh);
+                if (!matches(fresh)) fresh.classList.add('hidden');
             })
             .catch(() => {});
     };
@@ -255,9 +287,16 @@
         }
         const card = menuCard;
         const move = event.target.closest('[data-card-move]');
-        if (move && !move.disabled) {
+        const assign = event.target.closest('[data-card-assign]');
+        const view = event.target.closest('[data-card-view-open]');
+        if (view) {
+            showView(view.dataset.cardViewOpen);
+        } else if (move && !move.disabled) {
             closeMenu();
             moveViaMenu(card, move.dataset.cardMove);
+        } else if (assign) {
+            closeMenu();
+            assignViaMenu(card, assign.dataset.cardAssign);
         } else if (event.target.closest('[data-card-delete]')) {
             closeMenu();
             deleteViaMenu(card);
