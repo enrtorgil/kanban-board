@@ -521,27 +521,6 @@ document.querySelectorAll('[data-swatches]').forEach((root) => {
     sync();
 });
 
-// Project key suggested from the name until the user types one
-document.querySelectorAll('[data-key-source]').forEach((source) => {
-    const target = document.getElementById(source.dataset.keySource);
-    if (!target) return;
-    let touched = target.value !== '';
-
-    const suggest = (name) => {
-        const words = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);
-        let key = words.length > 1 ? words.slice(0, 4).map((w) => w[0]).join('') : (words[0] || '').slice(0, 4);
-        return /^[A-Z][A-Z0-9]+$/.test(key) ? key : '';
-    };
-
-    target.addEventListener('input', () => {
-        touched = target.value !== '';
-        target.value = target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    });
-    source.addEventListener('input', () => {
-        if (!touched) target.value = suggest(source.value);
-    });
-});
-
 // Palette picker: repaints the page while choosing, before saving
 document.querySelectorAll('[data-palette-option]').forEach((input) => {
     input.addEventListener('change', () => {

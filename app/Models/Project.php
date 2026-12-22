@@ -24,7 +24,7 @@ class Project extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['name', 'key', 'description', 'color', 'starts_on', 'ends_on'];
+    protected $fillable = ['name', 'description', 'color', 'starts_on', 'ends_on'];
 
     protected function casts(): array
     {
@@ -85,36 +85,12 @@ class Project extends Model
         });
     }
 
-    public static function suggestKey(string $name): string
+    /** First letters of the first and last words, for the project badge. */
+    public function initials(): string
     {
-        $words = preg_split('/[^\pL\pN]+/u', Str::upper(Str::ascii($name)), -1, PREG_SPLIT_NO_EMPTY);
+        $words = preg_split('/\s+/', trim($this->name), -1, PREG_SPLIT_NO_EMPTY);
+        $picked = count($words) > 1 ? [$words[0], end($words)] : [$words[0] ?? '?'];
 
-        $key = count($words) > 1
-            ? implode('', array_map(fn (string $word) => $word[0], array_slice($words, 0, 4)))
-            : substr($words[0] ?? 'PRJ', 0, 4);
-
-        $key = preg_replace('/[^A-Z0-9]/', '', $key);
-
-        return strlen($key) >= 2 && ctype_alpha($key[0]) ? $key : 'PRJ';
-    }
-
-    /** A key not yet used by this user, adding a numeric suffix if needed. */
-    public static function uniqueKeyFor(User $user, string $wanted, ?int $ignoreId = null): string
-    {
-        $base = substr(preg_replace('/[^A-Z0-9]/', '', Str::upper($wanted)), 0, 8);
-        if (! preg_match('/^[A-Z][A-Z0-9]+$/', $base)) {
-            $base = 'PRJ';
-        }
-        $taken = $user->projects()
-            ->when($ignoreId, fn ($query) => $query->whereKeyNot($ignoreId))
-            ->pluck('key')
-            ->all();
-
-        $key = $base;
-        for ($i = 2; in_array($key, $taken, true); $i++) {
-            $key = substr($base, 0, 10 - strlen((string) $i)).$i;
-        }
-
-        return $key;
+        return implode('', array_map(fn (string $word) => mb_strtoupper(mb_substr($word, 0, 1)), $picked));
     }
 }

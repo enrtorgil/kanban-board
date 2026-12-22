@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Support\Photo;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /** JSON shared by export, import and the sample project: records link through file-local `ref` numbers. */
 class ProjectExporter
@@ -51,7 +52,6 @@ class ProjectExporter
 
         return [
             'name' => $project->name,
-            'key' => $project->key,
             'description' => $project->description,
             'color' => $project->color,
             'starts_on' => $project->starts_on?->toDateString(),
@@ -109,7 +109,7 @@ class ProjectExporter
 
     public static function filename(?Project $project = null): string
     {
-        $name = $project ? 'kanban-'.strtolower($project->key) : 'kanban-projects';
+        $name = $project ? 'kanban-'.(Str::slug($project->name) ?: 'project') : 'kanban-projects';
 
         return $name.'-'.now()->format('Y-m-d').'.json';
     }

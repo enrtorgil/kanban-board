@@ -17,13 +17,16 @@ class SampleProject
     }
 
     /**
-     * The sample board plus two smaller projects, for the seeded and demo accounts.
+     * The sample board, marked as favorite, plus two smaller projects.
      *
      * @return Collection<int, Project>
      */
     public static function createAll(User $user): Collection
     {
-        return ProjectImporter::import($user, self::data(all: true));
+        $projects = ProjectImporter::import($user, self::data(all: true));
+        $user->projects()->updateExistingPivot($projects->first()->id, ['is_favorite' => true]);
+
+        return $projects;
     }
 
     /**
@@ -51,7 +54,6 @@ class SampleProject
 
         $web = [
             'name' => $s('project.name'),
-            'key' => 'WEB',
             'description' => $s('project.description'),
             'color' => '#6366f1',
             'starts_on' => $day(-21),
@@ -123,7 +125,6 @@ class SampleProject
         return [
             [
                 'name' => $s('extra.mobile.name'),
-                'key' => 'APP',
                 'description' => $s('extra.mobile.description'),
                 'color' => '#14b8a6',
                 'starts_on' => $day(-14),
@@ -156,7 +157,6 @@ class SampleProject
             ],
             [
                 'name' => $s('extra.launch.name'),
-                'key' => 'MKT',
                 'description' => $s('extra.launch.description'),
                 'color' => '#f97316',
                 'starts_on' => $day(-7),

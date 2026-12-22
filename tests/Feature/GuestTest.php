@@ -12,14 +12,14 @@ class GuestTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_guest_session_starts_with_the_sample_project(): void
+    public function test_a_guest_session_starts_with_the_sample_projects(): void
     {
         $this->post('/guest')->assertRedirect('/dashboard');
 
         $guest = auth()->user();
         $this->assertTrue($guest->is_guest);
-        $this->assertSame(1, $guest->projects()->count());
-        $this->assertSame(12, $guest->projects()->first()->tasks()->count());
+        $this->assertSame(3, $guest->projects()->count());
+        $this->assertSame(12, $guest->projects()->where('is_favorite', true)->sole()->tasks()->count());
         $this->get('/dashboard')->assertOk();
     }
 
@@ -71,7 +71,7 @@ class GuestTest extends TestCase
         $guest->refresh();
         $this->assertFalse($guest->is_guest);
         $this->assertSame('kept@example.com', $guest->email);
-        $this->assertSame(1, $guest->projects()->count());
+        $this->assertSame(3, $guest->projects()->count());
         $this->assertFalse($guest->isSuperadmin());
     }
 }

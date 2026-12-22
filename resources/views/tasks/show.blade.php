@@ -23,10 +23,7 @@
         <div class="min-w-0 space-y-6">
             <div>
                 <div class="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
-                    <span class="font-semibold {{ $task->completed_at ? 'line-through' : '' }}">{{ $task->key() }}</span>
-                    @if ($task->completed_at)
-                        <span class="rounded bg-green-500/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">{{ __('app.statuses.done_badge') }}</span>
-                    @endif
+                    <span class="font-semibold text-brand-600 dark:text-brand-400">{{ $task->key() }}</span>
                 </div>
                 <textarea data-task-title rows="1" maxlength="200" data-autosize aria-label="{{ __('app.tasks.title_field') }}"
                           class="task-title mt-2 block w-full resize-none rounded-lg border-0 bg-transparent px-2 py-1 -mx-2 text-2xl font-bold leading-tight tracking-tight text-neutral-900 hover:bg-neutral-200/50 focus:bg-white focus:ring-2 focus:ring-brand-500 dark:text-white dark:hover:bg-white/5 dark:focus:bg-white/5">{{ $task->title }}</textarea>

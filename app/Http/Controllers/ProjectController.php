@@ -111,14 +111,8 @@ class ProjectController extends Controller
      */
     private function rules(Request $request, ?Project $project = null): array
     {
-        $request->merge(['key' => strtoupper(trim((string) $request->input('key')))]);
-
         return [
             'name' => ['required', 'string', 'max:120'],
-            'key' => [
-                'required', 'string', 'regex:/^[A-Z][A-Z0-9]{1,9}$/',
-                Rule::unique('projects', 'key')->where('user_id', $request->user()->id)->ignore($project),
-            ],
             'description' => ['nullable', 'string', 'max:10000'],
             'color' => ['required', Colors::RULE],
             'starts_on' => ['nullable', 'date'],

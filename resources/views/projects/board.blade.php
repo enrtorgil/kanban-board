@@ -20,12 +20,12 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex min-w-0 items-center gap-3">
             <span class="grid size-10 shrink-0 place-items-center rounded-lg text-sm font-bold" style="background-color: {{ $project->color }}; color: {{ \App\Support\Colors::contrast($project->color) }}">
-                {{ Str::substr($project->key, 0, 2) }}
+                {{ $project->initials() }}
             </span>
             <div class="min-w-0">
                 <h1 class="truncate text-xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">{{ $project->name }}</h1>
                 <p class="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-                    {{ $project->key }} - {{ trans_choice('app.projects.tasks_count', $total, ['count' => $total]) }}
+                    {{ trans_choice('app.projects.tasks_count', $total, ['count' => $total]) }}
                     @if ($project->isArchived())
                         - <span class="text-amber-600 dark:text-amber-400">{{ __('app.projects.archived_badge') }}</span>
                     @endif
@@ -146,9 +146,6 @@
                     <span data-column-count class="column-count rounded-full bg-neutral-300/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
                         {{ $status->tasks->count() }}{{ $status->wip_limit ? ' / '.$status->wip_limit : '' }}
                     </span>
-                    @if ($status->is_done)
-                        <span class="text-green-600 dark:text-green-400" title="{{ __('app.statuses.done_badge') }}">@include('partials.icon', ['name' => 'check', 'class' => 'size-3.5', 'stroke' => 2.5])</span>
-                    @endif
                     <button type="button" data-column-collapse class="column-collapse ml-auto rounded-md p-1 text-neutral-500 transition hover:bg-neutral-300/60 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
                             aria-label="{{ __('app.board.collapse') }}" title="{{ __('app.board.collapse') }}">
                         @include('partials.icon', ['name' => 'chevron-left', 'class' => 'size-4', 'stroke' => 2])

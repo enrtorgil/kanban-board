@@ -755,10 +755,6 @@ body.is-dragging-card .board {
     -webkit-touch-callout: none;
 }
 
-.board-card.is-done .card-key {
-    text-decoration: line-through;
-}
-
 .card-menu-btn {
     opacity: 0;
 }

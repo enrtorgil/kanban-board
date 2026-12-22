@@ -165,7 +165,6 @@ return [
         'current_password' => 'contraseña actual',
         'title' => 'título',
         'description' => 'descripción',
-        'key' => 'clave',
         'color' => 'color',
         'starts_on' => 'fecha de inicio',
         'ends_on' => 'fecha de fin',

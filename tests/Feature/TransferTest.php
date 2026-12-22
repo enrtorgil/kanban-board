@@ -25,7 +25,6 @@ class TransferTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $copy = $other->projects()->with(['statuses', 'labels', 'tasks.subtasks', 'tasks.comments'])->firstOrFail();
-        $this->assertSame($project->key, $copy->key);
         $this->assertSame($project->statuses()->count(), $copy->statuses->count());
         $this->assertSame($project->labels()->count(), $copy->labels->count());
         $this->assertSame(12, $copy->tasks->count());
@@ -37,7 +36,7 @@ class TransferTest extends TestCase
         $this->assertSame($project->tasks()->whereNotNull('completed_at')->count(), $copy->tasks->whereNotNull('completed_at')->count());
     }
 
-    public function test_importing_twice_keeps_both_with_different_keys(): void
+    public function test_importing_twice_keeps_both(): void
     {
         $user = User::factory()->create();
         $project = SampleProject::create($user);
@@ -47,7 +46,6 @@ class TransferTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(2, $user->projects()->count());
-        $this->assertSame(2, $user->projects()->distinct()->count('key'));
     }
 
     public function test_invalid_files_are_rejected(): void
@@ -64,7 +62,7 @@ class TransferTest extends TestCase
         $this->post('/projects/import', ['file' => UploadedFile::fake()->createWithContent('board.json', json_encode([
             'format' => 'kanbanboard',
             'version' => 1,
-            'projects' => [['name' => 'X', 'key' => 'X1', 'statuses' => [], 'tasks' => [['title' => 'T', 'status' => 99]]]],
+            'projects' => [['name' => 'X', 'statuses' => [], 'tasks' => [['title' => 'T', 'status' => 99]]]],
         ]))])->assertSessionHasErrors('file');
 
         $this->assertSame(0, $user->projects()->count());

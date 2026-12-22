@@ -51,7 +51,7 @@ class Alerts
                     'key' => "{$kind}:{$task->id}:{$task->due_on->toDateString()}",
                     'kind' => $kind,
                     'title' => $task->title,
-                    'meta' => $task->key().' - '.__('app.alerts.'.$kind, ['date' => $task->due_on->isoFormat('D MMM')]),
+                    'meta' => $task->reference().' - '.__('app.alerts.'.$kind, ['date' => $task->due_on->isoFormat('D MMM')]),
                     'url' => route('projects.tasks.show', [$task->project, $task]),
                 ];
             });

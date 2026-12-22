@@ -118,7 +118,13 @@ class Task extends Model
 
     public function key(): string
     {
-        return $this->project->key.'-'.$this->number;
+        return '#'.$this->number;
+    }
+
+    /** Number with the project name, for lists that mix projects. */
+    public function reference(): string
+    {
+        return $this->project->name.' #'.$this->number;
     }
 
     public function isOverdue(): bool

@@ -23,7 +23,7 @@ class BoardTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create();
-        $this->project = Project::factory()->withColumns()->for($this->user)->create(['key' => 'APP']);
+        $this->project = Project::factory()->withColumns()->for($this->user)->create();
     }
 
     public function test_quick_add_returns_the_card_with_the_next_number(): void
@@ -34,7 +34,7 @@ class BoardTest extends TestCase
             ->postJson("/projects/{$this->project->id}/tasks", ['title' => 'First', 'status_id' => $todo->id])
             ->assertCreated()
             ->assertJsonPath('status_id', $todo->id)
-            ->assertSee('APP-1', false);
+            ->assertJsonPath('card', fn (string $html) => str_contains($html, 'data-card="1"'));
 
         $task = $this->project->tasks()->first();
         $this->assertSame('medium', $task->priority->value);
@@ -118,7 +118,7 @@ class BoardTest extends TestCase
 
     public function test_home_opens_the_favorite_board_and_only_one_is_kept(): void
     {
-        $other = Project::factory()->withColumns()->for($this->user)->create(['key' => 'OPS', 'updated_at' => now()->addMinute()]);
+        $other = Project::factory()->withColumns()->for($this->user)->create(['updated_at' => now()->addMinute()]);
 
         $this->actingAs($this->user)->patch("/projects/{$other->id}/favorite")->assertRedirect();
         $this->actingAs($this->user)->patch("/projects/{$this->project->id}/favorite")->assertRedirect();

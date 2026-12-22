@@ -76,7 +76,6 @@ class ProjectImporter
             'version' => ['required', 'integer', Rule::in([ProjectExporter::VERSION])],
             'projects' => ['required', 'array', 'min:1', 'max:50'],
             $p.'name' => ['required', 'string', 'max:120'],
-            $p.'key' => ['nullable', 'string', 'max:10'],
             $p.'description' => ['nullable', 'string', 'max:10000'],
             $p.'color' => ['nullable', 'string', 'max:7'],
             $p.'starts_on' => ['nullable', 'date'],
@@ -135,7 +134,6 @@ class ProjectImporter
     {
         $project = new Project([
             'name' => $data['name'],
-            'key' => Project::uniqueKeyFor($user, $data['key'] ?? Project::suggestKey($data['name'])),
             'description' => $data['description'] ?? null,
             'color' => Colors::sanitize($data['color'] ?? null, Colors::random()),
             'starts_on' => self::date($data['starts_on'] ?? null),

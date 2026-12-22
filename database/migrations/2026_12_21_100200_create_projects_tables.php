@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('name', 120);
-            $table->string('key', 10);
             $table->text('description')->nullable();
             $table->string('color', 7);
             $table->boolean('is_favorite')->default(false);

@@ -1,17 +1,8 @@
 @php($ui = \App\Support\Ui::class)
-<div class="grid gap-5 sm:grid-cols-[1fr_10rem]">
-    <div>
-        <label for="name" class="{{ $ui::LABEL }}">{{ __('app.projects.name') }}</label>
-        <input id="name" name="name" type="text" value="{{ old('name', $project->name) }}" required maxlength="120" autofocus
-               @unless ($project->exists) data-key-source="key" @endunless class="{{ $ui::INPUT }}">
-    </div>
-    <div>
-        <label for="key" class="{{ $ui::LABEL }}">{{ __('app.projects.key') }}</label>
-        <input id="key" name="key" type="text" value="{{ old('key', $project->key) }}" required maxlength="10" pattern="[A-Za-z][A-Za-z0-9]{1,9}"
-               autocomplete="off" class="{{ $ui::INPUT }} font-mono uppercase tracking-wider">
-    </div>
+<div>
+    <label for="name" class="{{ $ui::LABEL }}">{{ __('app.projects.name') }}</label>
+    <input id="name" name="name" type="text" value="{{ old('name', $project->name) }}" required maxlength="120" autofocus class="{{ $ui::INPUT }}">
 </div>
-<p class="{{ $ui::HINT }} -mt-3">{{ __('app.projects.key_hint') }}</p>
 
 <div>
     <label for="description" class="{{ $ui::LABEL }}">{{ __('app.projects.description') }} <span class="font-normal text-neutral-400">({{ __('app.common.optional') }})</span></label>

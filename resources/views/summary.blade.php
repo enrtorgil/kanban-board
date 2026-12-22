@@ -39,7 +39,7 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{{ $task->title }}</span>
                                     <span class="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-                                        <span class="truncate">{{ $task->key() }} - {{ $task->status->name }}</span>
+                                        <span class="truncate">{{ $task->reference() }} - {{ $task->status->name }}</span>
                                     </span>
                                 </span>
                                 @if ($task->assignees->isNotEmpty())
@@ -61,7 +61,7 @@
                         @foreach ($projects as $project)
                             @php($progress = $project->tasks_count ? (int) round($project->done_count / $project->tasks_count * 100) : 0)
                             <a href="{{ route('projects.show', $project) }}" class="flex items-center gap-4 px-5 py-3.5 transition hover:bg-neutral-50 dark:hover:bg-white/5">
-                                <span class="grid size-9 shrink-0 place-items-center rounded-lg text-xs font-bold" style="background-color: {{ $project->color }}; color: {{ \App\Support\Colors::contrast($project->color) }}">{{ Str::substr($project->key, 0, 2) }}</span>
+                                <span class="grid size-9 shrink-0 place-items-center rounded-lg text-xs font-bold" style="background-color: {{ $project->color }}; color: {{ \App\Support\Colors::contrast($project->color) }}">{{ $project->initials() }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center gap-1.5">
                                         <span class="truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{{ $project->name }}</span>
@@ -70,7 +70,7 @@
                                         @endif
                                     </span>
                                     <span class="mt-0.5 block truncate text-xs text-neutral-500 dark:text-neutral-400">
-                                        {{ $project->key }} - {{ trans_choice('app.projects.tasks_count', $project->tasks_count, ['count' => $project->tasks_count]) }}
+                                        {{ trans_choice('app.projects.tasks_count', $project->tasks_count, ['count' => $project->tasks_count]) }}
                                         @if ($project->overdue_count)
                                             - <span class="text-red-600 dark:text-red-400">{{ trans_choice('app.projects.overdue_count', $project->overdue_count, ['count' => $project->overdue_count]) }}</span>
                                         @endif
@@ -108,7 +108,7 @@
                                 </span>
                                 <div class="min-w-0 flex-1 pt-0.5">
                                     <a href="{{ route('projects.tasks.show', [$entry->task->project, $entry->task]) }}" class="block text-sm text-neutral-700 hover:text-brand-600 dark:text-neutral-300 dark:hover:text-brand-400">
-                                        {{ __('app.activity.short.'.$entry->event, ['key' => $entry->task->key()]) }}
+                                        {{ __('app.activity.short.'.$entry->event, ['key' => $entry->task->reference()]) }}
                                     </a>
                                     <p class="truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $entry->task->title }}</p>
                                     <time datetime="{{ $entry->created_at->toIso8601String() }}" class="text-xs text-neutral-400 dark:text-neutral-500">{{ $entry->created_at->diffForHumans() }}</time>

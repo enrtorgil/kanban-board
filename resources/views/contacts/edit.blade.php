@@ -45,7 +45,7 @@
                     <span class="min-w-0 flex-1">
                         <span class="block truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{{ $task->title }}</span>
                         <span class="flex items-center gap-1.5 truncate text-xs text-neutral-500 dark:text-neutral-400">
-                            {{ $task->project->key }}-{{ $task->number }}
+                            {{ $task->reference() }}
                             <span class="size-1.5 rounded-full" style="background-color: {{ $task->status->color }}"></span>
                             {{ $task->status->name }}
                         </span>

@@ -165,7 +165,6 @@ return [
         'current_password' => 'current password',
         'title' => 'title',
         'description' => 'description',
-        'key' => 'key',
         'color' => 'color',
         'starts_on' => 'start date',
         'ends_on' => 'end date',

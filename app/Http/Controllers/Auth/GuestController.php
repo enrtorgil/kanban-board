@@ -29,7 +29,7 @@ class GuestController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        SampleProject::create($user);
+        SampleProject::createAll($user);
 
         return redirect()->route('dashboard');
     }

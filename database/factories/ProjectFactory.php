@@ -18,7 +18,6 @@ class ProjectFactory extends Factory
         return [
             'user_id' => User::factory(),
             'name' => fake()->words(2, true),
-            'key' => strtoupper(fake()->unique()->lexify('???')),
             'color' => Colors::random(),
         ];
     }
