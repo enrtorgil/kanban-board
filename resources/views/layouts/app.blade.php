@@ -139,7 +139,8 @@
     </div>
 </header>
 
-<div class="lg:pl-72">
+<div class="app-shell lg:pl-72">
+    @include('partials.impersonation-banner')
     <div class="mx-auto hidden max-w-[1720px] items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:flex lg:px-8">
         <div class="min-w-0">@yield('breadcrumb')</div>
         <div class="flex shrink-0 items-center gap-2">

@@ -61,6 +61,21 @@ class AuthTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_superadmin_can_view_as_a_user_and_come_back(): void
+    {
+        $admin = User::factory()->superadmin()->create();
+        $user = User::factory()->create();
+        $other = User::factory()->superadmin()->create();
+
+        $this->actingAs($admin)->post("/admin/users/{$other->id}/impersonate")->assertForbidden();
+        $this->post("/admin/users/{$user->id}/impersonate")->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($user);
+        $this->get('/admin/users')->assertForbidden();
+
+        $this->post('/logout')->assertRedirect('/admin/users');
+        $this->assertAuthenticatedAs($admin);
+    }
+
     public function test_password_reset_does_not_reveal_whether_an_email_exists(): void
     {
         $this->post('/forgot-password', ['email' => 'nobody@example.com'])

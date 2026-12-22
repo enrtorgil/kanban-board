@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Impersonation;
+use App\Support\Members;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,9 +53,15 @@ class LoginController extends Controller
         return redirect()->intended(route('dashboard'));
     }
 
-    /** A guest's workspace is temporary: signing out deletes it. */
+    /** A guest's workspace is temporary: signing out deletes it. While impersonating, it returns to the superadmin. */
     public function logout(Request $request): RedirectResponse
     {
+        if (Impersonation::active()) {
+            Impersonation::stop();
+
+            return redirect()->route('admin.users.index')->with('status', __('app.impersonation.stopped'));
+        }
+
         $user = $request->user();
 
         Auth::logout();

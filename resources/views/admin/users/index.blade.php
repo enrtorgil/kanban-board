@@ -48,7 +48,7 @@
                         <tr data-list-item="{{ Str::lower($listed->name.' '.$listed->email) }}" class="{{ $listed->is_active ? '' : 'opacity-60' }}">
                             <td class="px-5 py-3">
                                 <div class="flex items-center gap-3">
-                                    @include('partials.avatar', ['name' => $listed->name, 'guest' => $listed->is_guest, 'class' => 'size-9', 'text' => 'text-xs'])
+                                    @include('partials.avatar', ['name' => $listed->name, 'guest' => $listed->is_guest, 'photo' => $listed->photoUrl(), 'class' => 'size-9', 'text' => 'text-xs'])
                                     <div class="min-w-0">
                                         <p class="truncate font-medium text-neutral-900 dark:text-white">{{ $listed->name }} @if ($self)<span class="text-xs font-normal text-neutral-400">({{ __('app.users.you') }})</span>@endif</p>
                                         <p class="truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $listed->email }}</p>
@@ -77,6 +77,12 @@
                                             @include('partials.icon', ['name' => 'dots', 'class' => 'size-5'])
                                         </button>
                                         <div data-actions-panel class="fixed z-50 hidden w-56 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 text-left shadow-lg dark:border-white/10 dark:bg-neutral-900">
+                                            @if (\App\Support\Impersonation::allows(auth()->user(), $listed))
+                                                <form method="POST" action="{{ route('admin.users.impersonate', $listed) }}" class="border-b border-neutral-100 dark:border-white/5">
+                                                    @csrf
+                                                    <button type="submit" class="{{ $ui::MENU_ITEM }}">{{ __('app.impersonation.view_as') }}</button>
+                                                </form>
+                                            @endif
                                             <form method="POST" action="{{ route('admin.users.active', $listed) }}">
                                                 @csrf
                                                 @method('PATCH')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Impersonation;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,7 @@ class TouchLastSeen
     {
         $user = $request->user();
 
-        if ($user && ($user->last_seen_at === null || $user->last_seen_at->lt(now()->subMinutes(5)))) {
+        if ($user && ! Impersonation::active() && ($user->last_seen_at === null || $user->last_seen_at->lt(now()->subMinutes(5)))) {
             $user->forceFill(['last_seen_at' => now()])->saveQuietly();
         }
 

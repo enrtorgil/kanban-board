@@ -467,6 +467,14 @@ return [
         'guests_purged' => '{0} No hay sesiones de invitado inactivas que borrar.|{1} 1 sesión de invitado borrada.|[2,*] :count sesiones de invitado borradas.',
     ],
 
+    'impersonation' => [
+        'view_as' => 'Ver como este usuario',
+        'banner' => 'Estás viendo la app como :name',
+        'back' => 'Volver a :name',
+        'started' => 'Ahora ves la app como :name.',
+        'stopped' => 'Has vuelto a tu cuenta.',
+    ],
+
     'transfer' => [
         'title' => 'Importar y exportar',
         'import' => 'Importar',

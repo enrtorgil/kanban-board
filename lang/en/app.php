@@ -467,6 +467,14 @@ return [
         'guests_purged' => '{0} No inactive guest sessions to remove.|{1} 1 guest session removed.|[2,*] :count guest sessions removed.',
     ],
 
+    'impersonation' => [
+        'view_as' => 'View as this user',
+        'banner' => 'You are seeing the app as :name',
+        'back' => 'Back to :name',
+        'started' => 'You now see the app as :name.',
+        'stopped' => 'You are back in your account.',
+    ],
+
     'transfer' => [
         'title' => 'Import and export',
         'import' => 'Import',

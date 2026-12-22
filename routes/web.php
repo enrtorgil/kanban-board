@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\Auth\GuestController;
@@ -45,6 +46,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::delete('/impersonate', [ImpersonationController::class, 'stop'])->name('impersonate.stop');
     Route::get('/dashboard', HomeController::class)->name('dashboard');
     Route::get('/summary', SummaryController::class)->name('summary');
     Route::post('/alerts/dismiss', [AlertController::class, 'dismiss'])->name('alerts.dismiss');
@@ -118,6 +120,7 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
         Route::patch('/users/{user}/active', [UserController::class, 'toggleActive'])->name('users.active');
         Route::patch('/users/{user}/role', [UserController::class, 'toggleRole'])->name('users.role');
         Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::post('/users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
         Route::delete('/guests', [UserController::class, 'purgeGuests'])->name('guests.purge');
     });
 });
