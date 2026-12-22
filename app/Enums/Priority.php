@@ -26,7 +26,7 @@ enum Priority: string
         };
     }
 
-    /** Filled signal bars out of three; the highest priority is drawn as an alert instead. */
+    /** Filled signal bars out of three. */
     public function bars(): int
     {
         return match ($this) {
