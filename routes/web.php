@@ -11,8 +11,10 @@ use App\Http\Controllers\BoardController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LabelController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\NavOrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -28,9 +30,12 @@ Route::pattern('project', '[0-9]+');
 Route::pattern('contact', '[0-9]+');
 Route::pattern('user', '[0-9]+');
 Route::pattern('task', '[0-9]+');
+Route::pattern('member', '[0-9]+');
+Route::pattern('invitation', '[0-9]+');
 
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'dashboard' : 'login'));
 Route::get('/language/{locale}', LocaleController::class)->name('locale.switch');
+Route::get('/invitations/{token}', InvitationController::class)->where('token', '[A-Za-z0-9]{48}')->middleware('throttle:auth')->name('invitations.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -70,10 +75,10 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
     Route::middleware('can:manage,contact')->group(function () {
         Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
-        Route::get('/contacts/{contact}/photo', [ContactController::class, 'photo'])->name('contacts.photo');
         Route::put('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
         Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
     });
+    Route::get('/contacts/{contact}/photo', [ContactController::class, 'photo'])->middleware('can:view,contact')->name('contacts.photo');
 
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
@@ -82,37 +87,52 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::get('/projects/export', [TransferController::class, 'exportAll'])->name('projects.export-all');
     Route::post('/projects/import', [TransferController::class, 'import'])->middleware('throttle:10,1')->name('projects.import');
 
-    Route::prefix('/projects/{project}')->name('projects.')->middleware('can:manage,project')->scopeBindings()->group(function () {
+    Route::prefix('/projects/{project}')->name('projects.')->middleware('can:view,project')->scopeBindings()->group(function () {
         Route::get('/', [BoardController::class, 'show'])->name('show');
-        Route::post('/board/move', [BoardController::class, 'move'])->name('board.move');
-        Route::get('/settings', [ProjectController::class, 'edit'])->name('edit');
-        Route::put('/', [ProjectController::class, 'update'])->name('update');
-        Route::delete('/', [ProjectController::class, 'destroy'])->name('destroy');
-        Route::patch('/archive', [ProjectController::class, 'archive'])->name('archive');
+        Route::get('/board/sync', [BoardController::class, 'sync'])->name('board.sync');
         Route::patch('/favorite', [ProjectController::class, 'favorite'])->name('favorite');
         Route::get('/export', [TransferController::class, 'export'])->name('export');
-
-        Route::post('/statuses', [StatusController::class, 'store'])->name('statuses.store');
-        Route::put('/statuses/order', [StatusController::class, 'reorder'])->name('statuses.reorder');
-        Route::put('/statuses/{status}', [StatusController::class, 'update'])->whereNumber('status')->name('statuses.update');
-        Route::delete('/statuses/{status}', [StatusController::class, 'destroy'])->whereNumber('status')->name('statuses.destroy');
-
-        Route::post('/labels', [LabelController::class, 'store'])->name('labels.store');
-        Route::put('/labels/{label}', [LabelController::class, 'update'])->whereNumber('label')->name('labels.update');
-        Route::delete('/labels/{label}', [LabelController::class, 'destroy'])->whereNumber('label')->name('labels.destroy');
-
-        Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+        Route::delete('/leave', [MemberController::class, 'leave'])->name('leave');
         Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
-        Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
-        Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+        Route::get('/tasks/{task}/version', [TaskController::class, 'version'])->name('tasks.version');
 
-        Route::post('/tasks/{task}/subtasks', [SubtaskController::class, 'store'])->name('subtasks.store');
-        Route::patch('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'update'])->whereNumber('subtask')->name('subtasks.update');
-        Route::delete('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'destroy'])->whereNumber('subtask')->name('subtasks.destroy');
+        Route::middleware('can:edit,project')->group(function () {
+            Route::post('/board/move', [BoardController::class, 'move'])->name('board.move');
 
-        Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])->name('comments.store');
-        Route::put('/tasks/{task}/comments/{comment}', [CommentController::class, 'update'])->whereNumber('comment')->name('comments.update');
-        Route::delete('/tasks/{task}/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber('comment')->name('comments.destroy');
+            Route::post('/tasks', [TaskController::class, 'store'])->name('tasks.store');
+            Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
+            Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+            Route::post('/tasks/{task}/subtasks', [SubtaskController::class, 'store'])->name('subtasks.store');
+            Route::patch('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'update'])->whereNumber('subtask')->name('subtasks.update');
+            Route::delete('/tasks/{task}/subtasks/{subtask}', [SubtaskController::class, 'destroy'])->whereNumber('subtask')->name('subtasks.destroy');
+
+            Route::post('/tasks/{task}/comments', [CommentController::class, 'store'])->name('comments.store');
+            Route::put('/tasks/{task}/comments/{comment}', [CommentController::class, 'update'])->whereNumber('comment')->name('comments.update');
+            Route::delete('/tasks/{task}/comments/{comment}', [CommentController::class, 'destroy'])->whereNumber('comment')->name('comments.destroy');
+        });
+
+        Route::middleware('can:manage,project')->group(function () {
+            Route::get('/settings', [ProjectController::class, 'edit'])->name('edit');
+            Route::put('/', [ProjectController::class, 'update'])->name('update');
+            Route::delete('/', [ProjectController::class, 'destroy'])->name('destroy');
+            Route::patch('/archive', [ProjectController::class, 'archive'])->name('archive');
+
+            Route::post('/statuses', [StatusController::class, 'store'])->name('statuses.store');
+            Route::put('/statuses/order', [StatusController::class, 'reorder'])->name('statuses.reorder');
+            Route::put('/statuses/{status}', [StatusController::class, 'update'])->whereNumber('status')->name('statuses.update');
+            Route::delete('/statuses/{status}', [StatusController::class, 'destroy'])->whereNumber('status')->name('statuses.destroy');
+
+            Route::post('/labels', [LabelController::class, 'store'])->name('labels.store');
+            Route::put('/labels/{label}', [LabelController::class, 'update'])->whereNumber('label')->name('labels.update');
+            Route::delete('/labels/{label}', [LabelController::class, 'destroy'])->whereNumber('label')->name('labels.destroy');
+
+            Route::post('/members', [MemberController::class, 'store'])->middleware('throttle:20,1')->name('members.store');
+            Route::patch('/members/{member}', [MemberController::class, 'update'])->name('members.update');
+            Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('members.destroy');
+            Route::patch('/members/{member}/owner', [MemberController::class, 'transfer'])->name('members.transfer');
+            Route::delete('/invitations/{invitation}', [MemberController::class, 'cancel'])->name('invitations.destroy');
+        });
     });
 
     Route::prefix('/admin')->name('admin.')->middleware('superadmin')->group(function () {

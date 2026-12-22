@@ -20,12 +20,14 @@ class ProjectController extends Controller
         $archived = $request->boolean('archived');
 
         $projects = $request->user()->projects()
+            ->with('user')
             ->when($archived, fn ($query) => $query->whereNotNull('archived_at'), fn ($query) => $query->whereNull('archived_at'))
             ->withCount([
+                'members',
                 'tasks',
                 'tasks as done_count' => fn ($query) => $query->whereNotNull('completed_at'),
             ])
-            ->orderByDesc('is_favorite')
+            ->orderByDesc('project_user.is_favorite')
             ->orderBy('name')
             ->get();
 
@@ -48,7 +50,7 @@ class ProjectController extends Controller
         ]);
 
         $project = DB::transaction(function () use ($request, $validated) {
-            $project = $request->user()->projects()->create(Arr::except($validated, 'template'));
+            $project = $request->user()->ownedProjects()->create(Arr::except($validated, 'template'));
             ProjectTemplates::apply($project, $validated['template']);
 
             return $project;
@@ -59,7 +61,12 @@ class ProjectController extends Controller
 
     public function edit(Project $project): View
     {
-        $project->load(['statuses' => fn ($query) => $query->withCount('tasks'), 'labels' => fn ($query) => $query->withCount('tasks')]);
+        $project->load([
+            'statuses' => fn ($query) => $query->withCount('tasks'),
+            'labels' => fn ($query) => $query->withCount('tasks'),
+            'members' => fn ($query) => $query->orderByRaw('project_user.role = ? desc', ['owner'])->orderBy('name'),
+            'invitations',
+        ]);
 
         return view('projects.edit', ['project' => $project]);
     }
@@ -79,15 +86,16 @@ class ProjectController extends Controller
         return redirect()->route('projects.index')->with('status', __($project->isArchived() ? 'app.projects.archived' : 'app.projects.restored'));
     }
 
-    /** One favorite per user: it is the board shown on Home. */
+    /** One favorite per user, kept on their membership: it is the board shown on Home. */
     public function favorite(Request $request, Project $project): RedirectResponse
     {
-        $favorite = ! $project->is_favorite;
+        $user = $request->user();
+        $favorite = ! $project->isFavoriteFor($user);
 
-        Project::withoutTimestamps(fn () => DB::transaction(function () use ($request, $project, $favorite) {
-            $request->user()->projects()->where('is_favorite', true)->update(['is_favorite' => false]);
-            $project->forceFill(['is_favorite' => $favorite])->save();
-        }));
+        DB::transaction(function () use ($user, $project, $favorite) {
+            DB::table('project_user')->where('user_id', $user->id)->update(['is_favorite' => false]);
+            DB::table('project_user')->where('user_id', $user->id)->where('project_id', $project->id)->update(['is_favorite' => $favorite]);
+        });
 
         return back()->with('status', __($favorite ? 'app.projects.favorited' : 'app.projects.unfavorited', ['name' => $project->name]));
     }

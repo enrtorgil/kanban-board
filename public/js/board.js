@@ -1,7 +1,18 @@
-// Kanban board: drag and drop, quick add, filters, collapsible columns and the card menu (move, assign, delete).
+// Kanban board: drag and drop, quick add, filters, collapsible columns, the card menu (move, assign, delete)
+// and live updates from other members.
 (function () {
     const board = document.querySelector('[data-board]');
     if (!board) return;
+
+    const editable = board.dataset.editable === '1';
+
+    // Local changes in flight: a sync answer that started before one of them ends is dropped
+    let busy = 0;
+    let edits = 0;
+    const send = (...args) => {
+        busy++;
+        return window.api(...args).finally(() => { busy--; edits++; });
+    };
 
     const columns = () => Array.from(board.querySelectorAll('[data-column]'));
     const cardsOf = (column) => Array.from(column.querySelectorAll('[data-card]'));
@@ -248,7 +259,7 @@
         if (!title || form.dataset.busy) return;
 
         form.dataset.busy = '1';
-        window.api('POST', board.dataset.storeUrl, { title, status_id: Number(column.dataset.column) })
+        send('POST', board.dataset.storeUrl, { title, status_id: Number(column.dataset.column) })
             .then((data) => {
                 const card = fromHtml(data.card);
                 listOf(column).appendChild(card);
@@ -267,6 +278,7 @@
     let menuCard = null;
 
     const closeMenu = () => {
+        if (!menu) return;
         menu.classList.add('hidden');
         menuCard = null;
     };
@@ -319,7 +331,7 @@
     const moveViaMenu = (card, statusId) => {
         const from = card.closest('[data-column]');
         const to = board.querySelector(`[data-column="${statusId}"]`);
-        window.api('PATCH', taskUrl(card.dataset.card), { status_id: Number(statusId) })
+        send('PATCH', taskUrl(card.dataset.card), { status_id: Number(statusId) })
             .then((data) => {
                 const fresh = fromHtml(data.card);
                 card.remove();
@@ -356,7 +368,7 @@
             .then((confirmed) => {
                 if (!confirmed) return;
                 const column = card.closest('[data-column]');
-                window.api('DELETE', taskUrl(card.dataset.card))
+                send('DELETE', taskUrl(card.dataset.card))
                     .then((data) => {
                         card.remove();
                         refresh(column);
@@ -367,6 +379,7 @@
     };
 
     document.addEventListener('click', (event) => {
+        if (!menu) return;
         const button = event.target.closest('[data-card-menu]');
         if (button) {
             event.preventDefault();
@@ -552,17 +565,20 @@
         refresh(origin.column);
         refresh(column);
 
-        window.api('POST', board.dataset.moveUrl, {
+        send('POST', board.dataset.moveUrl, {
             task: Number(card.dataset.card),
             status_id: Number(column.dataset.column),
             order: cardsOf(column).map((c) => Number(c.dataset.card)),
         })
-            .then((data) => card.classList.toggle('is-done', Boolean(data.done)))
+            .then((data) => {
+                card.dataset.done = data.done ? '1' : '0';
+                card.dataset.version = data.version;
+            })
             .catch(restore);
     };
 
     board.addEventListener('pointerdown', (event) => {
-        if (event.button > 0 || drag) return;
+        if (!editable || event.button > 0 || drag) return;
         const card = event.target.closest('[data-card]');
         if (!card || event.target.closest('button, input, textarea')) return;
 
@@ -612,4 +628,74 @@
     document.addEventListener('touchmove', (event) => { if (drag) event.preventDefault(); }, { passive: false });
     board.addEventListener('contextmenu', (event) => { if (drag || pending?.touch) event.preventDefault(); });
     board.addEventListener('dragstart', (event) => event.preventDefault());
+
+    // Live updates: every few seconds the board asks what changed since the last look and redraws only that.
+    // A change to columns, labels or people reloads the page instead.
+    const known = new Map();
+    let since = Number(board.dataset.since) || 0;
+    let syncing = false;
+
+    const idle = () => !drag && !pending && !busy && !menuCard && !document.hidden && !document.querySelector('dialog[open]');
+
+    const apply = (data) => {
+        let missing = false;
+        const wantedAll = new Set();
+        columns().forEach((column) => {
+            const list = listOf(column);
+            const wanted = (data.columns[column.dataset.column] || []).map(String);
+            const cards = [];
+            wanted.forEach((number) => {
+                wantedAll.add(number);
+                let card = board.querySelector(`[data-card="${number}"]`);
+                const html = data.cards[number];
+                if (html !== undefined && known.get(number) !== html) {
+                    known.set(number, html);
+                    const fresh = fromHtml(html);
+                    const changed = !card || card.dataset.version !== fresh.dataset.version;
+                    if (card) card.replaceWith(fresh);
+                    card = fresh;
+                    if (changed) {
+                        card.classList.add('is-fresh');
+                        card.addEventListener('animationend', () => card.classList.remove('is-fresh'), { once: true });
+                    }
+                }
+                if (card) cards.push(card);
+                else missing = true;
+            });
+            const current = cardsOf(column);
+            if (cards.length !== current.length || cards.some((card, i) => card !== current[i])) {
+                cards.forEach((card) => list.appendChild(card));
+            }
+        });
+        board.querySelectorAll('[data-card]').forEach((card) => {
+            if (!wantedAll.has(card.dataset.card)) card.remove();
+        });
+        applyFilters();
+        columns().forEach(refresh);
+        return !missing;
+    };
+
+    const sync = () => {
+        if (syncing || !idle()) return;
+        syncing = true;
+        const mark = edits;
+        fetch(`${board.dataset.syncUrl}?since=${since}`, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((response) => {
+                if ([401, 403, 404, 419].includes(response.status)) window.location.reload();
+                return response.ok ? response.json() : Promise.reject(new Error(String(response.status)));
+            })
+            .then((data) => {
+                if (data.structure !== board.dataset.structure) {
+                    if (idle()) window.location.reload();
+                    return;
+                }
+                if (mark !== edits || !idle()) return;
+                since = apply(data) ? data.now : 0;
+            })
+            .catch(() => {})
+            .finally(() => { syncing = false; });
+    };
+
+    setInterval(sync, 12000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 })();

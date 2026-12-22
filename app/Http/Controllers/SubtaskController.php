@@ -24,6 +24,7 @@ class SubtaskController extends Controller
         $subtask = $task->subtasks()->create($validated + [
             'position' => (int) $task->subtasks()->max('position') + 1,
         ]);
+        $task->touch();
 
         return response()->json([
             'html' => view('tasks.partials.subtask', compact('project', 'task', 'subtask'))->render(),
@@ -36,6 +37,7 @@ class SubtaskController extends Controller
             'title' => ['sometimes', 'string', 'max:200'],
             'is_done' => ['sometimes', 'boolean'],
         ]));
+        $task->touch();
 
         return response()->json(['ok' => true]);
     }
@@ -43,6 +45,7 @@ class SubtaskController extends Controller
     public function destroy(Project $project, Task $task, Subtask $subtask): JsonResponse
     {
         $subtask->delete();
+        $task->touch();
 
         return response()->json(['ok' => true]);
     }

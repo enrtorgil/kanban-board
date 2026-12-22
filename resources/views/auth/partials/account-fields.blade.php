@@ -5,7 +5,7 @@
 </div>
 <div>
     <label for="email" class="{{ $ui::LABEL }}">{{ __('app.auth.email') }}</label>
-    <input id="email" name="email" type="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" class="{{ $ui::INPUT }} py-2.5">
+    <input id="email" name="email" type="email" value="{{ old('email', $email ?? null) }}" required maxlength="255" autocomplete="email" class="{{ $ui::INPUT }} py-2.5">
 </div>
 <div class="grid gap-4 sm:grid-cols-2">
     <div>

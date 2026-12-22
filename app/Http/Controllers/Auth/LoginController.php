@@ -50,6 +50,10 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        if ($project = Members::acceptFromSession($request)) {
+            return redirect()->route('projects.show', $project)->with('status', __('app.members.joined', ['project' => $project->name]));
+        }
+
         return redirect()->intended(route('dashboard'));
     }
 

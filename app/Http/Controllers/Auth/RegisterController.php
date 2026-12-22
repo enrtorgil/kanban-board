@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Members;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,10 @@ class RegisterController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+
+        if ($project = Members::acceptFromSession($request)) {
+            return redirect()->route('projects.show', $project)->with('status', __('app.members.joined', ['project' => $project->name]));
+        }
 
         return redirect()->route('dashboard')->with('status', __('app.auth.welcome', ['name' => $user->name]));
     }

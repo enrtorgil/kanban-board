@@ -70,7 +70,12 @@
                                     <div class="flex items-center gap-3">
                                         @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-9', 'text' => 'text-xs'])
                                         <div class="min-w-0">
-                                            <a href="{{ route('contacts.edit', $contact) }}" class="block truncate font-medium text-neutral-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">{{ $contact->name }}</a>
+                                            <span class="flex items-center gap-1.5">
+                                                <a href="{{ route('contacts.edit', $contact) }}" class="truncate font-medium text-neutral-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">{{ $contact->name }}</a>
+                                                @if ($contact->member_id)
+                                                    <span class="shrink-0 rounded bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700 dark:text-brand-300" title="{{ __('app.contacts.member_hint') }}">{{ __('app.contacts.member') }}</span>
+                                                @endif
+                                            </span>
                                             @if ($contact->role)
                                                 <p class="truncate text-xs text-neutral-500 md:hidden dark:text-neutral-400">{{ $contact->role }}</p>
                                             @endif

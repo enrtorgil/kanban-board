@@ -29,28 +29,81 @@
                     @if ($project->isArchived())
                         - <span class="text-amber-600 dark:text-amber-400">{{ __('app.projects.archived_badge') }}</span>
                     @endif
+                    @unless ($canEdit)
+                        - <span class="text-neutral-700 dark:text-neutral-200" title="{{ __('app.members.read_only_hint') }}">{{ __('app.members.read_only') }}</span>
+                    @endunless
                 </p>
             </div>
         </div>
         <div class="flex items-center gap-2">
+            @if ($project->members->count() > 1 || ! $isOwner)
+                <div class="relative" data-dropdown>
+                    <button type="button" data-dropdown-trigger class="flex items-center -space-x-1.5 rounded-full p-0.5 transition hover:opacity-90" title="{{ __('app.members.title') }}" aria-label="{{ __('app.members.title') }}">
+                        @foreach ($project->members->take(4) as $member)
+                            @include('partials.avatar', ['name' => $member->name, 'photo' => $member->photoUrl(), 'guest' => $member->is_guest, 'class' => 'size-8', 'text' => 'text-[11px]', 'ring' => true])
+                        @endforeach
+                        @if ($project->members->count() > 4)
+                            <span class="grid size-8 place-items-center rounded-full bg-neutral-200 text-[11px] font-semibold text-neutral-600 ring-2 ring-neutral-100 dark:bg-neutral-700 dark:text-neutral-200 dark:ring-neutral-950">+{{ $project->members->count() - 4 }}</span>
+                        @endif
+                    </button>
+                    <div data-dropdown-menu class="{{ $ui::MENU }} right-0 w-72">
+                        <p class="px-3.5 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">{{ trans_choice('app.members.count', $project->members->count(), ['count' => $project->members->count()]) }}</p>
+                        <div class="max-h-72 overflow-y-auto">
+                            @foreach ($project->members as $member)
+                                <div class="flex items-center gap-2.5 px-3.5 py-2 text-sm">
+                                    @include('partials.avatar', ['name' => $member->name, 'photo' => $member->photoUrl(), 'guest' => $member->is_guest, 'class' => 'size-7', 'text' => 'text-[10px]'])
+                                    <span class="min-w-0 flex-1 truncate text-neutral-800 dark:text-neutral-200">{{ $member->name }}@if ($member->is(auth()->user())) <span class="text-neutral-500 dark:text-neutral-400">({{ __('app.members.you') }})</span>@endif</span>
+                                    <span class="shrink-0 text-xs text-neutral-500 dark:text-neutral-400">{{ \App\Enums\ProjectRole::from($member->pivot->role)->label() }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="border-t border-neutral-100 dark:border-white/5">
+                            @if ($canManage)
+                                <a href="{{ route('projects.edit', $project) }}#members" class="{{ $ui::MENU_ITEM }}">
+                                    @include('partials.icon', ['name' => 'users'])
+                                    {{ __('app.members.manage') }}
+                                </a>
+                            @else
+                                <form method="POST" action="{{ route('projects.leave', $project) }}"
+                                      data-confirm="{{ __('app.members.leave_confirm', ['project' => $project->name]) }}" data-confirm-variant="danger" data-confirm-ok="{{ __('app.members.leave') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="{{ $ui::MENU_ITEM }} text-red-600 dark:text-red-400">
+                                        @include('partials.icon', ['name' => 'logout'])
+                                        {{ __('app.members.leave') }}
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @elseif ($canManage && ! auth()->user()->is_guest)
+                <a href="{{ route('projects.edit', $project) }}#members" class="{{ $ui::BTN_SECONDARY }} px-2.5" title="{{ __('app.members.manage') }}" aria-label="{{ __('app.members.manage') }}">
+                    @include('partials.icon', ['name' => 'users'])
+                </a>
+            @endif
             <form method="POST" action="{{ route('projects.favorite', $project) }}">
                 @csrf
                 @method('PATCH')
-                <button type="submit" class="{{ $ui::BTN_SECONDARY }} px-2.5 {{ $project->is_favorite ? 'text-amber-500 dark:text-amber-400' : '' }}" title="{{ $favoriteLabel }}" aria-label="{{ $favoriteLabel }}" aria-pressed="{{ $project->is_favorite ? 'true' : 'false' }}">
-                    @include('partials.star', ['filled' => $project->is_favorite])
+                <button type="submit" class="{{ $ui::BTN_SECONDARY }} px-2.5 {{ $isFavorite ? 'text-amber-500 dark:text-amber-400' : '' }}" title="{{ $favoriteLabel }}" aria-label="{{ $favoriteLabel }}" aria-pressed="{{ $isFavorite ? 'true' : 'false' }}">
+                    @include('partials.star', ['filled' => $isFavorite])
                 </button>
             </form>
-            <a href="{{ route('projects.export', $project) }}" class="{{ $ui::BTN_SECONDARY }} px-2.5" title="{{ __('app.transfer.export') }}" aria-label="{{ __('app.transfer.export') }}">
+            <a href="{{ route('projects.export', $project) }}" class="{{ $ui::BTN_SECONDARY }} px-2.5 max-sm:hidden" title="{{ __('app.transfer.export') }}" aria-label="{{ __('app.transfer.export') }}">
                 @include('partials.icon', ['name' => 'download'])
             </a>
-            <a href="{{ route('projects.edit', $project) }}" class="{{ $ui::BTN_SECONDARY }}">
-                @include('partials.icon', ['name' => 'cog'])
-                <span class="hidden sm:inline">{{ __('app.projects.settings') }}</span>
-            </a>
-            <button type="button" data-dialog-open="task-create" class="{{ $ui::BTN_PRIMARY }}">
-                @include('partials.icon', ['name' => 'plus'])
-                {{ __('app.tasks.create') }}
-            </button>
+            @if ($canManage)
+                <a href="{{ route('projects.edit', $project) }}" class="{{ $ui::BTN_SECONDARY }}">
+                    @include('partials.icon', ['name' => 'cog'])
+                    <span class="hidden sm:inline">{{ __('app.projects.settings') }}</span>
+                </a>
+            @endif
+            @if ($canEdit)
+                <button type="button" data-dialog-open="task-create" class="{{ $ui::BTN_PRIMARY }}">
+                    @include('partials.icon', ['name' => 'plus'])
+                    {{ __('app.tasks.create') }}
+                </button>
+            @endif
         </div>
     </div>
 
@@ -135,8 +188,9 @@
 
     <div id="board" data-board data-project="{{ $project->id }}" data-today="{{ today()->toDateString() }}" data-week-end="{{ today()->addDays(7)->toDateString() }}" data-move-url="{{ route('projects.board.move', $project) }}"
          data-store-url="{{ route('projects.tasks.store', $project) }}" data-task-url="{{ url('projects/'.$project->id.'/tasks') }}"
-         data-delete-confirm="{{ __('app.tasks.delete_confirm') }}"
-         class="board -mx-4 mt-4 flex items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+         data-delete-confirm="{{ __('app.tasks.delete_confirm') }}" data-editable="{{ $canEdit ? 1 : 0 }}"
+         data-sync-url="{{ route('projects.board.sync', $project) }}" data-since="{{ now()->getTimestamp() }}" data-structure="{{ $structure }}"
+         class="board -mx-4 mt-3 flex items-start gap-3 sm:mt-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         @foreach ($project->statuses as $status)
             <section data-column="{{ $status->id }}" data-wip="{{ $status->wip_limit }}" data-done="{{ $status->is_done ? 1 : 0 }}"
                      class="board-column flex min-w-54 max-w-96 flex-1 basis-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
@@ -154,10 +208,11 @@
 
                 <div data-column-cards class="column-cards relative flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2 pt-0.5">
                     @foreach ($status->tasks as $task)
-                        @include('projects.partials.card', ['task' => $task])
+                        @include('projects.partials.card', ['task' => $task, 'canEdit' => $canEdit])
                     @endforeach
                 </div>
 
+                @if ($canEdit)
                 <div class="column-footer px-2 pb-2">
                     <form data-quick-add class="hidden">
                         <textarea name="title" rows="2" maxlength="200" required placeholder="{{ __('app.board.quick_add_placeholder') }}"
@@ -172,17 +227,21 @@
                         {{ __('app.board.quick_add') }}
                     </button>
                 </div>
+                @endif
             </section>
         @endforeach
 
+        @if ($canManage)
         <a href="{{ route('projects.edit', $project) }}" title="{{ __('app.statuses.add') }}" aria-label="{{ __('app.statuses.add') }}"
            class="grid size-11 shrink-0 place-items-center rounded-xl border-2 border-dashed border-neutral-300 text-neutral-500 transition hover:border-brand-400 hover:text-brand-600 dark:border-white/10 dark:text-neutral-400 dark:hover:border-brand-500/50 dark:hover:text-brand-400">
             @include('partials.icon', ['name' => 'plus', 'class' => 'size-5'])
         </a>
+        @endif
     </div>
 
     <p data-board-empty class="hidden py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.board.no_matches') }}</p>
 
+    @if ($canEdit)
     {{-- Shared card menu: board.js places it next to the clicked card --}}
     <div id="card-menu" role="menu" class="fixed z-[60] hidden w-60 overflow-hidden rounded-lg border border-neutral-200 bg-white py-1 shadow-xl dark:border-white/10 dark:bg-neutral-900">
         <div data-card-view="main">
@@ -243,6 +302,7 @@
     </div>
 
     @include('tasks.partials.create-dialog')
+    @endif
 @endsection
 
 @push('scripts')

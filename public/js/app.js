@@ -379,9 +379,11 @@ window.api = async (method, url, data) => {
         let message = container?.dataset.errorText;
         if (response?.status === 419) message = container?.dataset.expiredText;
         else if (body?.errors) message = Object.values(body.errors)[0]?.[0] ?? message;
-        else if (response?.status === 429 || response?.status === 403) message = body?.message ?? message;
+        else if ([403, 409, 429].includes(response?.status)) message = body?.message ?? message;
         window.toast(message, 'error');
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response?.status ?? 0;
+        throw error;
     }
 
     return body ?? {};
@@ -622,6 +624,7 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ss-button';
+        button.disabled = select.disabled;
         button.setAttribute('aria-haspopup', 'listbox');
         button.setAttribute('aria-expanded', 'false');
         if (select.id) {
@@ -831,3 +834,12 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
     nav.addEventListener('pointerup', endDrag);
     nav.addEventListener('pointercancel', endDrag);
 })();
+
+// Copy buttons: <button data-copy="text" data-copied-text="...">
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    (navigator.clipboard ? navigator.clipboard.writeText(button.dataset.copy) : Promise.reject(new Error('clipboard')))
+        .then(() => window.toast(button.dataset.copiedText, 'success'))
+        .catch(() => window.prompt('', button.dataset.copy));
+});

@@ -1,13 +1,40 @@
-// Task page: fields save on change, inline title, description and comment editors, subtasks.
+// Task page: fields save on change, inline title, description and comment editors, subtasks,
+// and a notice when someone else changes the task meanwhile.
 (function () {
     const root = document.querySelector('[data-task]');
     if (!root) return;
 
-    const save = (data) => window.api('PATCH', root.dataset.url, data)
+    // Every save carries the version the page was drawn from; the server refuses it if the task moved on
+    const stale = document.querySelector('[data-task-stale]');
+    const showStale = () => { if (stale) stale.hidden = false; };
+    stale?.querySelector('[data-task-reload]').addEventListener('click', () => window.location.reload());
+
+    const save = (data) => window.api('PATCH', root.dataset.url, { ...data, version: Number(root.dataset.version) })
         .then((response) => {
+            if (response.version) root.dataset.version = response.version;
             window.toast(response.message || root.dataset.savedText, 'success');
             return response;
+        })
+        .catch((error) => {
+            if (error.status === 409) showStale();
+            throw error;
         });
+
+    let checking = false;
+    const check = () => {
+        if (checking || document.hidden || !stale?.hidden) return;
+        checking = true;
+        fetch(root.dataset.versionUrl, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((response) => {
+                if (response.status === 404) showStale();
+                return response.ok ? response.json() : null;
+            })
+            .then((data) => { if (data && data.version > Number(root.dataset.version)) showStale(); })
+            .catch(() => {})
+            .finally(() => { checking = false; });
+    };
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 
     // Sidebar fields
     root.querySelectorAll('[data-task-field]').forEach((field) => {

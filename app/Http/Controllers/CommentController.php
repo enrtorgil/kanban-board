@@ -13,22 +13,29 @@ class CommentController extends Controller
     public function store(Request $request, Project $project, Task $task): RedirectResponse
     {
         $task->comments()->create($this->validated($request) + ['user_id' => $request->user()->id]);
+        $task->touch();
 
         return redirect()->to(route('projects.tasks.show', [$project, $task]).'#comments')
             ->with('status', __('app.comments.created'));
     }
 
+    /** Only the author edits a comment; the owner can also delete it. */
     public function update(Request $request, Project $project, Task $task, Comment $comment): RedirectResponse
     {
+        abort_unless($comment->user_id === $request->user()->id, 403);
+
         $comment->update($this->validated($request));
 
         return redirect()->to(route('projects.tasks.show', [$project, $task]).'#comment-'.$comment->id)
             ->with('status', __('app.comments.saved'));
     }
 
-    public function destroy(Project $project, Task $task, Comment $comment): RedirectResponse
+    public function destroy(Request $request, Project $project, Task $task, Comment $comment): RedirectResponse
     {
+        abort_unless($comment->user_id === $request->user()->id || $project->isOwnedBy($request->user()), 403);
+
         $comment->delete();
+        $task->touch();
 
         return redirect()->to(route('projects.tasks.show', [$project, $task]).'#comments')
             ->with('status', __('app.comments.deleted'));

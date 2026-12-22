@@ -123,8 +123,8 @@ class BoardTest extends TestCase
         $this->actingAs($this->user)->patch("/projects/{$other->id}/favorite")->assertRedirect();
         $this->actingAs($this->user)->patch("/projects/{$this->project->id}/favorite")->assertRedirect();
 
-        $this->assertTrue($this->project->refresh()->is_favorite);
-        $this->assertFalse($other->refresh()->is_favorite);
+        $this->assertTrue($this->project->isFavoriteFor($this->user));
+        $this->assertFalse($other->isFavoriteFor($this->user));
         $this->actingAs($this->user)->get('/dashboard')
             ->assertOk()
             ->assertViewHas('project', fn (Project $project) => $project->is($this->project));

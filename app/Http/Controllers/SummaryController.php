@@ -19,8 +19,8 @@ class SummaryController extends Controller
                 'tasks as done_count' => fn ($query) => $query->whereNotNull('completed_at'),
                 'tasks as overdue_count' => fn ($query) => $query->whereNull('completed_at')->whereDate('due_on', '<', today()),
             ])
-            ->orderByDesc('is_favorite')
-            ->latest('updated_at')
+            ->orderByDesc('project_user.is_favorite')
+            ->latest('projects.updated_at')
             ->get();
 
         $tasks = fn () => Task::query()->whereIn('project_id', $projects->pluck('id'));
@@ -34,7 +34,7 @@ class SummaryController extends Controller
                 'done_week' => $tasks()->where('completed_at', '>=', now()->subDays(7))->count(),
             ],
             'dueSoon' => $tasks()
-                ->with(['project', 'status', 'assignee'])
+                ->with(['project', 'status', 'assignees'])
                 ->whereNull('completed_at')
                 ->whereNotNull('due_on')
                 ->whereDate('due_on', '<=', today()->addDays(7))

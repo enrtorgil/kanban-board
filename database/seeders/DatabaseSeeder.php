@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ProjectRole;
 use App\Models\User;
 use App\Support\Demo;
+use App\Support\Members;
 use App\Support\SampleProject;
 use Illuminate\Database\Seeder;
 
@@ -26,8 +28,16 @@ class DatabaseSeeder extends Seeder
             $user->syncRoles([$role]);
 
             if ($user->projects()->doesntExist()) {
-                SampleProject::createAll($user)->first()->forceFill(['is_favorite' => true])->save();
+                SampleProject::createAll($user);
             }
+        }
+
+        $admin = User::query()->where('email', Demo::ACCOUNTS[User::ROLE_SUPERADMIN]['email'])->first();
+        $user = User::query()->where('email', Demo::ACCOUNTS[User::ROLE_USER]['email'])->first();
+        $shared = $admin->ownedProjects()->orderBy('id')->skip(1)->first();
+
+        if ($shared && $shared->roleFor($user) === null) {
+            Members::join($shared, $user, ProjectRole::Editor);
         }
     }
 }

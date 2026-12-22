@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Priority;
 use App\Models\Project;
 use App\Models\Task;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -36,7 +37,7 @@ class TaskController extends Controller
         }
 
         return redirect()->route('projects.show', $project)
-            ->with('status', __('app.tasks.created', ['key' => $project->key.'-'.$task->number]));
+            ->with('status', __('app.tasks.created', ['key' => $task->key()]));
     }
 
     public function show(Request $request, Project $project, Task $task): View
@@ -50,17 +51,36 @@ class TaskController extends Controller
         return view('tasks.show', [
             'project' => $project,
             'task' => $task,
-            'contacts' => $request->user()->contacts()->orderBy('name')->get(),
+            'contacts' => BoardController::contacts($project),
+            'canEdit' => $request->user()->can('edit', $project),
+            'canManage' => $request->user()->can('manage', $project),
         ]);
     }
 
-    /** Partial update: only the fields sent are validated and saved. */
+    /** Polled by an open task page to notice changes made by someone else. */
+    public function version(Project $project, Task $task): JsonResponse
+    {
+        return response()->json(['version' => $task->version]);
+    }
+
+    /**
+     * Partial update: only the fields sent are validated and saved. A `version` older than the stored one
+     * means someone else changed the task since the page was loaded, and the save is refused.
+     */
     public function update(Request $request, Project $project, Task $task): Response
     {
         $validated = $request->validate($this->rules($request, $project));
 
+        if ($request->filled('version') && $request->integer('version') !== $task->version) {
+            $message = __('app.tasks.conflict');
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message, 'conflict' => true, 'version' => $task->version], 409)
+                : back()->withInput()->with('error', $message);
+        }
+
         DB::transaction(function () use ($request, $project, $task, $validated) {
-            $task->fill(collect($validated)->except('labels')->all());
+            $task->fill(collect($validated)->except(['labels', 'assignees', 'version'])->all());
 
             if ($task->isDirty('status_id')) {
                 $task->position = (int) $project->tasks()->where('status_id', $task->status_id)->max('position') + 1;
@@ -81,6 +101,7 @@ class TaskController extends Controller
             return response()->json([
                 'card' => $this->card($project, $task),
                 'status_id' => $task->status_id,
+                'version' => $task->version,
                 'message' => __('app.tasks.saved'),
             ]);
         }
@@ -90,7 +111,7 @@ class TaskController extends Controller
 
     public function destroy(Request $request, Project $project, Task $task): Response
     {
-        $key = $project->key.'-'.$task->number;
+        $key = $task->key();
         $task->delete();
 
         if ($request->expectsJson()) {
@@ -119,6 +140,7 @@ class TaskController extends Controller
             'estimate' => [$optional, 'nullable', 'integer', 'min:0', 'max:999'],
             'labels' => [$optional, 'nullable', 'array', 'max:20'],
             'labels.*' => ['integer', Rule::exists('labels', 'id')->where('project_id', $project->id)],
+            'version' => ['sometimes', 'nullable', 'integer'],
         ];
     }
 
@@ -135,6 +157,7 @@ class TaskController extends Controller
         $after = $task->{$relation}()->pluck('name')->sort()->values();
 
         if ($before->all() !== $after->all()) {
+            $task->increment('version');
             $task->activities()->create([
                 'event' => $relation,
                 'user_id' => $request->user()->id,
@@ -146,9 +169,8 @@ class TaskController extends Controller
 
     private function card(Project $project, Task $task): string
     {
-        $task->load(['labels', 'assignee'])
-            ->loadCount(['comments', 'subtasks', 'subtasks as subtasks_done_count' => fn ($q) => $q->where('is_done', true)]);
+        $task->load(['labels', 'assignees'])->loadCount(BoardController::counts());
 
-        return view('projects.partials.card', ['project' => $project, 'task' => $task])->render();
+        return BoardController::card($project, $task);
     }
 }

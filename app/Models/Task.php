@@ -27,6 +27,11 @@ class Task extends Model
     ];
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['version' => 1];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -44,6 +49,7 @@ class Task extends Model
             'estimate' => 'integer',
             'position' => 'integer',
             'number' => 'integer',
+            'version' => 'integer',
         ];
     }
 
@@ -53,6 +59,12 @@ class Task extends Model
             if ($task->isDirty('status_id')) {
                 $done = (bool) Status::query()->whereKey($task->status_id)->value('is_done');
                 $task->completed_at = $done ? ($task->completed_at ?? now()) : null;
+            }
+        });
+
+        static::updating(function (Task $task) {
+            if ($task->isDirty(array_keys(self::TRACKED))) {
+                $task->version++;
             }
         });
 

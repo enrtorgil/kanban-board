@@ -16,7 +16,7 @@
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">{{ __('app.projects.settings') }}</h1>
-            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $project->name }} ({{ $project->key }})</p>
+            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $project->name }}</p>
         </div>
         <a href="{{ route('projects.show', $project) }}" class="{{ $ui::BTN_SECONDARY }}">
             @include('partials.icon', ['name' => 'arrow-left'])
@@ -82,6 +82,8 @@
         </div>
 
         <div class="space-y-6">
+            @include('projects.partials.members')
+
             <section class="{{ $ui::CARD }} sm:p-6">
                 <div class="flex items-start justify-between gap-3">
                     <div>

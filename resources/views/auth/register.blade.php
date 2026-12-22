@@ -12,7 +12,7 @@
 
     <form method="POST" action="{{ route('register.store') }}" class="mt-6 flex flex-col gap-4">
         @csrf
-        @include('auth.partials.account-fields')
+        @include('auth.partials.account-fields', ['email' => request()->query('email')])
         <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.register') }}</button>
     </form>
 

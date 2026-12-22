@@ -65,7 +65,7 @@
                                 <span class="min-w-0 flex-1">
                                     <span class="flex items-center gap-1.5">
                                         <span class="truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{{ $project->name }}</span>
-                                        @if ($project->is_favorite)
+                                        @if ($project->pivot->is_favorite)
                                             <span class="text-amber-500 dark:text-amber-400" title="{{ __('app.summary.favorite') }}">@include('partials.star', ['filled' => true, 'class' => 'size-3.5'])</span>
                                         @endif
                                     </span>

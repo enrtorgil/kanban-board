@@ -19,7 +19,7 @@ class UserController extends Controller
             'users' => User::query()
                 ->with('roles')
                 ->where('is_guest', false)
-                ->withCount('projects')
+                ->withCount('ownedProjects as projects_count')
                 ->orderBy('name')
                 ->get(),
             'guests' => User::query()->where('is_guest', true)->count(),

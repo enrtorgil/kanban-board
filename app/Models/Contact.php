@@ -6,7 +6,7 @@ use Database\Factories\ContactFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
 
 class Contact extends Model
@@ -22,7 +22,7 @@ class Contact extends Model
     /**
      * @var array<string, mixed>
      */
-    protected $attributes = ['photo' => null];
+    protected $attributes = ['photo' => null, 'member_id' => null];
 
     protected static function booted(): void
     {
@@ -34,9 +34,15 @@ class Contact extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function tasks(): HasMany
+    /** Set when the contact stands for a project member, so they can be assigned like anyone else. */
+    public function member(): BelongsTo
     {
-        return $this->hasMany(Task::class, 'assignee_id');
+        return $this->belongsTo(User::class, 'member_id');
+    }
+
+    public function tasks(): BelongsToMany
+    {
+        return $this->belongsToMany(Task::class);
     }
 
     /** The file name changes with every upload, so browsers can cache each version for good. */

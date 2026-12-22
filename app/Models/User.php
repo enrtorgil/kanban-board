@@ -5,9 +5,11 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -90,6 +92,16 @@ class User extends Authenticatable implements HasLocalePreference
     public function ownedProjects(): HasMany
     {
         return $this->hasMany(Project::class);
+    }
+
+    /** Members of a common project see each other's name and picture. */
+    public function sharesProjectWith(User $other): bool
+    {
+        return DB::table('project_user as mine')
+            ->join('project_user as theirs', 'theirs.project_id', '=', 'mine.project_id')
+            ->where('mine.user_id', $this->id)
+            ->where('theirs.user_id', $other->id)
+            ->exists();
     }
 
     public function contacts(): HasMany

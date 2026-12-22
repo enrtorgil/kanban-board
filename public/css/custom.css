@@ -215,6 +215,14 @@ input[type='search']::-webkit-search-cancel-button {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
+.ss-button:disabled {
+    cursor: default;
+}
+
+.ss-button:disabled .ss-caret {
+    display: none;
+}
+
 .ss-value {
     flex: 1;
     min-width: 0;
@@ -794,6 +802,20 @@ body.is-dragging-card .board {
 
 .board-card.is-ghost .card-menu-btn {
     opacity: 0;
+}
+
+.board-card.is-fresh {
+    animation: card-fresh 1.6s ease-out;
+}
+
+@keyframes card-fresh {
+    0%, 30% {
+        box-shadow: 0 0 0 2px var(--color-brand-400), 0 0 0 6px color-mix(in srgb, var(--color-brand-500) 20%, transparent);
+    }
+}
+
+.board[data-editable='0'] .board-card {
+    cursor: pointer;
 }
 
 .board-column.is-drop-target {
