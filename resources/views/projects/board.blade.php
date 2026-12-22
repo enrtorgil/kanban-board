@@ -5,9 +5,11 @@
 @php
     $ui = \App\Support\Ui::class;
     $total = $project->statuses->sum(fn ($status) => $status->tasks->count());
-    $assignees = $project->statuses->flatMap->tasks->pluck('assignee')->filter()->unique('id')->sortBy('name')->values();
-    $hasUnassigned = $project->statuses->flatMap->tasks->contains(fn ($task) => $task->assignee_id === null);
-    $favoriteLabel = $project->is_favorite ? __('app.projects.unfavorite') : __('app.projects.favorite');
+    $assignees = $project->statuses->flatMap->tasks->flatMap->assignees->unique('id')->sortBy('name')->values();
+    $hasUnassigned = $project->statuses->flatMap->tasks->contains(fn ($task) => $task->assignees->isEmpty());
+    $isFavorite = $project->isFavoriteFor(auth()->user());
+    $favoriteLabel = $isFavorite ? __('app.projects.unfavorite') : __('app.projects.favorite');
+    $isOwner = $project->isOwnedBy(auth()->user());
 @endphp
 
 @section('breadcrumb')
@@ -63,12 +65,12 @@
             <div class="flex items-center -space-x-1.5 pl-1">
                 @foreach ($assignees as $contact)
                     <button type="button" data-filter-assignee="{{ $contact->id }}" aria-pressed="false" class="filter-avatar rounded-full transition hover:z-10 hover:-translate-y-0.5" title="{{ $contact->name }}">
-                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-8', 'text' => 'text-[11px]'])
+                        @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-8', 'text' => 'text-[11px]', 'ring' => true])
                     </button>
                 @endforeach
                 @if ($hasUnassigned)
                     <button type="button" data-filter-assignee="none" aria-pressed="false" class="filter-avatar rounded-full transition hover:z-10 hover:-translate-y-0.5" title="{{ __('app.tasks.unassigned') }}">
-                        <span class="grid size-8 place-items-center rounded-full bg-neutral-200 text-neutral-500 ring-2 ring-white dark:bg-neutral-700 dark:text-neutral-300 dark:ring-neutral-900">
+                        <span class="grid size-8 place-items-center rounded-full bg-neutral-200 text-neutral-500 ring-2 ring-neutral-100 dark:bg-neutral-700 dark:text-neutral-300 dark:ring-neutral-950">
                             @include('partials.icon', ['name' => 'user'])
                         </span>
                     </button>
@@ -80,6 +82,12 @@
             $filterGroups = [
                 'priority' => [__('app.tasks.priority'), collect(\App\Enums\Priority::cases())->map(fn ($c) => [$c->value, $c->label(), $c->color()])],
             ];
+            $filterGroups['due'] = [__('app.board.due'), collect([
+                ['overdue', __('app.board.due_overdue'), '#dc2626'],
+                ['today', __('app.board.due_today'), '#f59e0b'],
+                ['week', __('app.board.due_week'), '#0ea5e9'],
+                ['none', __('app.board.due_none'), '#a3a3a3'],
+            ])];
             if ($project->labels->isNotEmpty()) {
                 $filterGroups['labels'] = [__('app.labels.title'), $project->labels->map(fn ($l) => [(string) $l->id, $l->name, $l->color])];
             }
@@ -185,7 +193,7 @@
                 <button type="button" role="menuitem" aria-haspopup="menu" data-card-view-open="assign" class="{{ $ui::MENU_ITEM }}">
                     @include('partials.icon', ['name' => 'user'])
                     <span class="flex-1">{{ __('app.board.assign_to') }}</span>
-                    <span data-card-assignee class="max-w-24 truncate text-xs text-neutral-400"></span>
+                    <span data-card-assignees class="max-w-24 truncate text-xs text-neutral-400"></span>
                     @include('partials.icon', ['name' => 'chevron-right', 'class' => 'size-3.5 text-neutral-400'])
                 </button>
             </div>
@@ -204,13 +212,13 @@
                 {{ __('app.board.assign_to') }}
             </button>
             <div class="max-h-64 overflow-y-auto py-1">
-                <button type="button" role="menuitemradio" data-card-assign="" class="{{ $ui::MENU_ITEM }}">
+                <button type="button" role="menuitemcheckbox" data-card-assign="" class="{{ $ui::MENU_ITEM }}">
                     <span class="grid size-5 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-400 dark:bg-white/10">@include('partials.icon', ['name' => 'user', 'class' => 'size-3'])</span>
                     <span data-name class="truncate">{{ __('app.tasks.unassigned') }}</span>
                     <span data-check hidden class="ml-auto text-brand-600 dark:text-brand-400">@include('partials.icon', ['name' => 'check', 'stroke' => 2])</span>
                 </button>
                 @foreach ($contacts as $contact)
-                    <button type="button" role="menuitemradio" data-card-assign="{{ $contact->id }}" class="{{ $ui::MENU_ITEM }}">
+                    <button type="button" role="menuitemcheckbox" data-card-assign="{{ $contact->id }}" class="{{ $ui::MENU_ITEM }}">
                         @include('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]', 'title' => null, 'guest' => false])
                         <span data-name class="truncate">{{ $contact->name }}</span>
                         <span data-check hidden class="ml-auto text-brand-600 dark:text-brand-400">@include('partials.icon', ['name' => 'check', 'stroke' => 2])</span>

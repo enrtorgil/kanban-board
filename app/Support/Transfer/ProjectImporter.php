@@ -109,6 +109,8 @@ class ProjectImporter
             $t.'priority' => ['nullable', Rule::enum(Priority::class)],
             $t.'status' => ['nullable', 'integer'],
             $t.'assignee' => ['nullable', 'integer'],
+            $t.'assignees' => ['nullable', 'array', 'max:20'],
+            $t.'assignees.*' => ['integer'],
             $t.'labels' => ['nullable', 'array', 'max:20'],
             $t.'labels.*' => ['integer'],
             $t.'position' => ['nullable', 'integer', 'min:0'],
@@ -186,7 +188,6 @@ class ProjectImporter
             ]);
             $task->project()->associate($project);
             $task->status()->associate($status);
-            $task->assignee_id = isset($row['assignee']) ? ($contacts[$row['assignee']]->id ?? null) : null;
             $task->created_by = $user->id;
             $task->number = $number;
             $task->position = $row['position'] ?? ($positions[$status->id] ?? 0);
@@ -198,6 +199,9 @@ class ProjectImporter
 
             $labelIds = collect($row['labels'] ?? [])->map(fn ($ref) => $labels[$ref]->id ?? null)->filter()->unique();
             $task->labels()->sync($labelIds->all());
+
+            $assigneeRefs = $row['assignees'] ?? (isset($row['assignee']) ? [$row['assignee']] : []);
+            $task->assignees()->sync(collect($assigneeRefs)->map(fn ($ref) => $contacts[$ref]->id ?? null)->filter()->unique()->all());
 
             foreach (array_values($row['subtasks'] ?? []) as $position => $subtask) {
                 $task->subtasks()->create([

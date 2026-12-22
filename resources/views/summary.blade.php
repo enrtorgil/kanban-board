@@ -3,7 +3,7 @@
 @section('title', __('app.nav.summary'))
 
 @php($ui = \App\Support\Ui::class)
-@php($eventIcons = ['created' => 'plus', 'imported' => 'upload', 'status' => 'chevron-right', 'assignee' => 'user', 'start_on' => 'calendar', 'due_on' => 'calendar', 'estimate' => 'clock', 'labels' => 'tag'])
+@php($eventIcons = ['created' => 'plus', 'imported' => 'upload', 'status' => 'chevron-right', 'assignees' => 'user', 'start_on' => 'calendar', 'due_on' => 'calendar', 'estimate' => 'clock', 'labels' => 'tag'])
 
 @section('content')
     <h1 class="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">{{ __('app.nav.summary') }}</h1>
@@ -42,8 +42,8 @@
                                         <span class="truncate">{{ $task->key() }} - {{ $task->status->name }}</span>
                                     </span>
                                 </span>
-                                @if ($task->assignee)
-                                    @include('partials.avatar', ['name' => $task->assignee->name, 'color' => $task->assignee->color, 'photo' => $task->assignee->photoUrl(), 'class' => 'size-7', 'text' => 'text-[10px]', 'title' => $task->assignee->name])
+                                @if ($task->assignees->isNotEmpty())
+                                    @include('partials.avatar-stack', ['contacts' => $task->assignees, 'class' => 'size-7', 'text' => 'text-[10px]', 'ring' => 'ring-white dark:ring-neutral-900'])
                                 @endif
                             </a>
                         @empty

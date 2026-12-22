@@ -1,7 +1,8 @@
-{{-- A photo, the guest picture or initials on a color. Params: name, photo (url), color (null = brand), guest, class (size), text (font size), title --}}
+{{-- A photo, the guest picture or initials on a color. Params: name, photo (url), color (null = brand), guest, class (size), text (font size), title, ring (true or outline classes, for stacked avatars) --}}
 @php($initials = \App\Models\Contact::initialsOf($name ?? '?') ?: '?')
+@php($outline = empty($ring) ? '' : ' ring-2 '.(is_string($ring) ? $ring : 'ring-neutral-100 dark:ring-neutral-950'))
 @if (! empty($photo))
-    <img src="{{ $photo }}" alt="" loading="lazy" class="{{ $class ?? 'size-8' }} shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-neutral-900"
+    <img src="{{ $photo }}" alt="" loading="lazy" class="{{ $class ?? 'size-8' }} shrink-0 rounded-full object-cover{{ $outline }}"
          @if (! empty($title)) title="{{ $title }}" @endif>
 @elseif (! empty($guest))
     <span class="{{ $class ?? 'size-8' }} grid shrink-0 overflow-hidden rounded-full bg-linear-to-br from-brand-400 to-brand-600 dark:from-brand-500 dark:to-brand-800"
@@ -17,7 +18,7 @@
         </svg>
     </span>
 @elseif (! empty($color))
-    <span class="{{ $class ?? 'size-8' }} grid shrink-0 place-items-center rounded-full {{ $text ?? 'text-xs' }} font-semibold ring-2 ring-white dark:ring-neutral-900"
+    <span class="{{ $class ?? 'size-8' }} grid shrink-0 place-items-center rounded-full {{ $text ?? 'text-xs' }} font-semibold{{ $outline }}"
           style="background-color: {{ $color }}; color: {{ \App\Support\Colors::contrast($color) }}"
           @if (! empty($title)) title="{{ $title }}" @endif>{{ $initials }}</span>
 @else

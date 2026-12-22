@@ -28,7 +28,7 @@ class ProjectExporter
             'tasks.labels',
             'tasks.subtasks',
             'tasks.comments.user',
-            'tasks.assignee',
+            'tasks.assignees',
         ]);
 
         return [
@@ -46,7 +46,7 @@ class ProjectExporter
     {
         $statusRefs = $project->statuses->pluck('id')->flip()->map(fn ($index) => $index + 1);
         $labelRefs = $project->labels->pluck('id')->flip()->map(fn ($index) => $index + 1);
-        $contacts = $project->tasks->pluck('assignee')->filter()->unique('id')->values();
+        $contacts = $project->tasks->flatMap->assignees->unique('id')->sortBy('name')->values();
         $contactRefs = $contacts->pluck('id')->flip()->map(fn ($index) => $index + 1);
 
         return [
@@ -86,7 +86,7 @@ class ProjectExporter
                 'description' => $task->description,
                 'priority' => $task->priority->value,
                 'status' => $statusRefs[$task->status_id] ?? null,
-                'assignee' => $task->assignee_id ? ($contactRefs[$task->assignee_id] ?? null) : null,
+                'assignees' => $task->assignees->map(fn ($contact) => $contactRefs[$contact->id])->values()->all(),
                 'labels' => $task->labels->map(fn ($label) => $labelRefs[$label->id])->values()->all(),
                 'position' => $task->position,
                 'start_on' => $task->start_on?->toDateString(),

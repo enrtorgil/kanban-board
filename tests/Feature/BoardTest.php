@@ -82,11 +82,11 @@ class BoardTest extends TestCase
         $own = Contact::factory()->for($this->user)->create();
 
         $this->actingAs($this->user)
-            ->patchJson("/projects/{$this->project->id}/tasks/{$task->number}", ['assignee_id' => $foreign->id])
-            ->assertJsonValidationErrors('assignee_id');
+            ->patchJson("/projects/{$this->project->id}/tasks/{$task->number}", ['assignees' => [$foreign->id]])
+            ->assertJsonValidationErrors('assignees.0');
 
         $this->actingAs($this->user)
-            ->patchJson("/projects/{$this->project->id}/tasks/{$task->number}", ['assignee_id' => $own->id])
+            ->patchJson("/projects/{$this->project->id}/tasks/{$task->number}", ['assignees' => [$own->id]])
             ->assertOk();
 
         $this->assertSame($own->name, $task->activities()->first()->new_value);

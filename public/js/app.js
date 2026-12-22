@@ -562,7 +562,7 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
     });
 });
 
-// Searchable select: progressive enhancement of <select data-searchable>
+// Searchable select: progressive enhancement of <select data-searchable>, single or multiple
 (function () {
     const texts = {
         es: { search: 'Buscar...', empty: 'Sin resultados' },
@@ -594,7 +594,7 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
         select.dataset.ssReady = '1';
 
         const root = document.createElement('div');
-        root.className = 'ss-root';
+        root.className = select.multiple ? 'ss-root ss-multi' : 'ss-root';
         select.parentNode.insertBefore(root, select);
         root.appendChild(select);
         select.classList.add('ss-native');
@@ -629,14 +629,23 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
         root.append(button, panel);
 
         let active = -1;
-        const options = () => Array.from(select.options).map((o) => ({ value: o.value, label: o.text, dot: o.dataset.dot || '', icon: o.dataset.icon || '' }));
+        const multi = select.multiple;
+        const options = () => Array.from(select.options).map((o) => ({ value: o.value, label: o.text, dot: o.dataset.dot || '', icon: o.dataset.icon || '', selected: o.selected }));
 
         const syncButton = () => {
-            const selected = select.options[select.selectedIndex];
-            value.textContent = selected ? selected.text : '';
-            button.querySelector('.ss-dot')?.remove();
-            const mark = selected && markFor(selected.dataset);
-            if (mark) button.insertBefore(mark, button.querySelector('.ss-caret'));
+            const selected = Array.from(select.selectedOptions);
+            value.textContent = selected.length ? selected.map((o) => o.text).join(', ') : (select.dataset.placeholder || '');
+            value.classList.toggle('ss-placeholder', !selected.length);
+            button.querySelectorAll('.ss-dot, .ss-stack').forEach((el) => el.remove());
+            const marks = selected.slice(0, 3).map((o) => markFor(o.dataset)).filter(Boolean);
+            if (marks.length > 1) {
+                const stack = document.createElement('span');
+                stack.className = 'ss-stack';
+                stack.append(...marks);
+                button.insertBefore(stack, button.querySelector('.ss-caret'));
+            } else if (marks.length) {
+                button.insertBefore(marks[0], button.querySelector('.ss-caret'));
+            }
         };
 
         const render = () => {
@@ -645,16 +654,18 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
             const q = search.value.trim().toLowerCase();
             const matches = all.filter((o) => o.label.toLowerCase().includes(q));
             list.innerHTML = '';
-            active = matches.findIndex((o) => o.value === select.value);
+            const keep = active;
+            active = multi ? Math.min(Math.max(keep, 0), matches.length - 1) : matches.findIndex((o) => o.value === select.value);
             if (active < 0 && matches.length) active = 0;
             matches.forEach((o, i) => {
                 const li = document.createElement('li');
-                li.className = `ss-option${o.value === select.value ? ' is-selected' : ''}${i === active ? ' is-active' : ''}`;
+                li.className = `ss-option${o.selected ? ' is-selected' : ''}${i === active ? ' is-active' : ''}`;
                 li.textContent = o.label;
                 const mark = markFor(o);
                 if (mark) li.prepend(mark);
                 li.dataset.value = o.value;
                 li.setAttribute('role', 'option');
+                li.setAttribute('aria-selected', o.selected ? 'true' : 'false');
                 list.appendChild(li);
             });
             if (!matches.length) {
@@ -671,9 +682,17 @@ document.querySelectorAll('[data-segmented]').forEach((group) => {
             items[active]?.scrollIntoView({ block: 'nearest' });
         };
 
-        const open = () => { panel.hidden = false; button.setAttribute('aria-expanded', 'true'); search.value = ''; render(); search.focus(); };
+        const open = () => { panel.hidden = false; button.setAttribute('aria-expanded', 'true'); search.value = ''; active = -1; render(); search.focus(); };
         const close = () => { panel.hidden = true; button.setAttribute('aria-expanded', 'false'); };
         const choose = (val) => {
+            if (multi) {
+                const option = Array.from(select.options).find((o) => o.value === val);
+                option.selected = !option.selected;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                render();
+                search.focus();
+                return;
+            }
             select.value = val;
             select.dispatchEvent(new Event('change', { bubbles: true }));
             syncButton();

@@ -172,7 +172,7 @@ return [
         'start_on' => 'fecha de inicio',
         'due_on' => 'fecha de vencimiento',
         'status_id' => 'estado',
-        'assignee_id' => 'responsable',
+        'assignees' => 'responsables',
         'priority' => 'prioridad',
         'labels' => 'etiquetas',
         'estimate' => 'estimación',

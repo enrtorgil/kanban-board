@@ -223,8 +223,22 @@ input[type='search']::-webkit-search-cancel-button {
     white-space: nowrap;
 }
 
-.ss-button .ss-dot {
+.ss-button .ss-dot,
+.ss-stack {
     order: -1;
+}
+
+.ss-stack {
+    display: flex;
+    flex: none;
+}
+
+.ss-stack > .ss-dot + .ss-dot {
+    margin-left: -0.375rem;
+}
+
+.ss-placeholder {
+    color: #a3a3a3;
 }
 
 .ss-caret {
@@ -325,6 +339,16 @@ input[type='search']::-webkit-search-cancel-button {
 
 .dark .ss-option.is-selected {
     color: var(--color-brand-400);
+}
+
+.ss-multi .ss-option.is-selected::after {
+    content: '';
+    width: 0.5rem;
+    height: 0.875rem;
+    margin: -0.25rem 0.25rem 0 auto;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 
 .ss-dot {

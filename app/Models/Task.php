@@ -18,7 +18,6 @@ class Task extends Model
     /** Fields whose changes are written to the history, with how to read the stored value. */
     public const TRACKED = [
         'status_id' => 'status',
-        'assignee_id' => 'assignee',
         'priority' => 'priority',
         'title' => 'title',
         'description' => 'description',
@@ -31,7 +30,7 @@ class Task extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'title', 'description', 'priority', 'status_id', 'assignee_id',
+        'title', 'description', 'priority', 'status_id',
         'start_on', 'due_on', 'estimate', 'position',
     ];
 
@@ -87,9 +86,9 @@ class Task extends Model
         return $this->belongsTo(Status::class);
     }
 
-    public function assignee(): BelongsTo
+    public function assignees(): BelongsToMany
     {
-        return $this->belongsTo(Contact::class, 'assignee_id');
+        return $this->belongsToMany(Contact::class)->orderBy('name');
     }
 
     public function creator(): BelongsTo
@@ -132,7 +131,7 @@ class Task extends Model
         return 'number';
     }
 
-    /** Human value stored in the history, so it still reads well after the status or contact is gone. */
+    /** Human value stored in the history, so it still reads well after the status is gone. */
     private function readable(string $field, mixed $value): ?string
     {
         if ($value === null || $value === '') {
@@ -141,7 +140,6 @@ class Task extends Model
 
         $text = match ($field) {
             'status_id' => Status::query()->whereKey($value)->value('name'),
-            'assignee_id' => Contact::query()->whereKey($value)->value('name'),
             'priority' => ($value instanceof Priority ? $value : Priority::tryFrom($value))?->value,
             'start_on', 'due_on' => is_string($value) ? substr($value, 0, 10) : $value->format('Y-m-d'),
             default => (string) $value,

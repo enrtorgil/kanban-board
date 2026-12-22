@@ -172,7 +172,7 @@ return [
         'start_on' => 'start date',
         'due_on' => 'due date',
         'status_id' => 'status',
-        'assignee_id' => 'assignee',
+        'assignees' => 'assignees',
         'priority' => 'priority',
         'labels' => 'labels',
         'estimate' => 'estimate',

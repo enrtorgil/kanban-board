@@ -54,6 +54,21 @@
         title.addEventListener('blur', commit);
     }
 
+    // Assignees
+    const assignees = root.querySelector('[data-task-assignees]');
+    if (assignees) {
+        const ids = () => Array.from(assignees.selectedOptions).map((o) => Number(o.value));
+        let previous = ids();
+        assignees.addEventListener('change', () => {
+            save({ assignees: ids() })
+                .then(() => { previous = ids(); })
+                .catch(() => {
+                    Array.from(assignees.options).forEach((o) => { o.selected = previous.includes(Number(o.value)); });
+                    assignees.dispatchEvent(new Event('ss:sync'));
+                });
+        });
+    }
+
     // Labels
     const chips = root.querySelector('[data-label-chips]');
     const empty = root.querySelector('[data-label-empty]');

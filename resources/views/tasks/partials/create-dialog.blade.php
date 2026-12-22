@@ -42,11 +42,10 @@
                     </select>
                 </div>
                 <div class="sm:col-span-2">
-                    <label for="new-assignee" class="{{ $ui::LABEL }}">{{ __('app.tasks.assignee') }}</label>
-                    <select id="new-assignee" name="assignee_id" data-searchable class="{{ $ui::INPUT }}">
-                        <option value="">{{ __('app.tasks.unassigned') }}</option>
+                    <label for="new-assignees" class="{{ $ui::LABEL }}">{{ __('app.tasks.assignee') }}</label>
+                    <select id="new-assignees" name="assignees[]" multiple data-searchable data-placeholder="{{ __('app.tasks.unassigned') }}" class="{{ $ui::INPUT }}">
                         @foreach ($contacts as $contact)
-                            <option value="{{ $contact->id }}" data-icon="{{ view('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]'])->render() }}" @selected((int) old('assignee_id') === $contact->id)>{{ $contact->name }}</option>
+                            <option value="{{ $contact->id }}" data-icon="{{ view('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]'])->render() }}" @selected(in_array($contact->id, array_map('intval', (array) old('assignees', []))))>{{ $contact->name }}</option>
                         @endforeach
                     </select>
                     @if ($contacts->isEmpty())

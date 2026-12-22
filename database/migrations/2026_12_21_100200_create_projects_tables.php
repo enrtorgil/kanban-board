@@ -53,7 +53,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('project_id')->constrained()->cascadeOnDelete();
             $table->foreignId('status_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('assignee_id')->nullable()->constrained('contacts')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->unsignedInteger('number');
             $table->string('title', 200);
@@ -75,6 +74,13 @@ return new class extends Migration
             $table->foreignId('task_id')->constrained()->cascadeOnDelete();
 
             $table->primary(['label_id', 'task_id']);
+        });
+
+        Schema::create('contact_task', function (Blueprint $table) {
+            $table->foreignId('contact_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('task_id')->constrained()->cascadeOnDelete();
+
+            $table->primary(['contact_id', 'task_id']);
         });
 
         Schema::create('subtasks', function (Blueprint $table) {
@@ -112,6 +118,7 @@ return new class extends Migration
         Schema::dropIfExists('activities');
         Schema::dropIfExists('comments');
         Schema::dropIfExists('subtasks');
+        Schema::dropIfExists('contact_task');
         Schema::dropIfExists('label_task');
         Schema::dropIfExists('tasks');
         Schema::dropIfExists('labels');

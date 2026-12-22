@@ -5,9 +5,12 @@
 @endphp
 <article data-card="{{ $task->number }}"
          data-href="{{ route('projects.tasks.show', [$project, $task]) }}"
-         data-search="{{ Str::lower($key.' '.$task->title) }}"
-         data-assignee="{{ $task->assignee_id ?? 'none' }}"
+         data-search="{{ Str::lower('#'.$task->number.' '.$task->title) }}"
+         data-assignees="{{ $task->assignees->pluck('id')->implode(',') }}"
          data-priority="{{ $task->priority->value }}"
+         data-due="{{ $task->due_on?->toDateString() }}"
+         data-done="{{ $done ? 1 : 0 }}"
+         data-version="{{ $task->version }}"
          data-labels="{{ $task->labels->pluck('id')->implode(',') }}"
          class="board-card group relative rounded-lg bg-white p-3 shadow-sm ring-1 ring-neutral-200 transition hover:ring-brand-300 dark:bg-neutral-800 dark:ring-white/5 dark:hover:ring-brand-500/40 {{ $done ? 'is-done' : '' }}">
     @if ($task->labels->isNotEmpty())
@@ -54,8 +57,8 @@
                 <span class="rounded-full bg-neutral-100 px-1.5 text-[11px] font-semibold tabular-nums text-neutral-600 dark:bg-white/10 dark:text-neutral-300" title="{{ __('app.tasks.estimate') }}">{{ $task->estimate }}</span>
             @endif
             @include('partials.priority-icon', ['priority' => $task->priority])
-            @if ($task->assignee)
-                @include('partials.avatar', ['name' => $task->assignee->name, 'color' => $task->assignee->color, 'photo' => $task->assignee->photoUrl(), 'class' => 'size-6', 'text' => 'text-[10px]', 'title' => $task->assignee->name])
+            @if ($task->assignees->isNotEmpty())
+                @include('partials.avatar-stack', ['contacts' => $task->assignees, 'class' => 'size-6', 'text' => 'text-[10px]', 'ring' => 'ring-white dark:ring-neutral-800'])
             @else
                 <span class="grid size-6 place-items-center rounded-full bg-neutral-100 text-neutral-400 dark:bg-white/5 dark:text-neutral-500" title="{{ __('app.tasks.unassigned') }}">
                     @include('partials.icon', ['name' => 'user', 'class' => 'size-3.5'])

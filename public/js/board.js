@@ -50,14 +50,30 @@
 
     // Filters
     const filters = document.querySelector('[data-board-filters]');
-    const state = { search: '', assignee: new Set(), priority: new Set(), labels: new Set() };
+    const state = { search: '', assignee: new Set(), priority: new Set(), due: new Set(), labels: new Set() };
 
-    const active = () => state.search !== '' || ['assignee', 'priority', 'labels'].some((k) => state[k].size > 0);
+    const active = () => state.search !== '' || ['assignee', 'priority', 'due', 'labels'].some((k) => state[k].size > 0);
+
+    const assigneesOf = (card) => (card.dataset.assignees ? card.dataset.assignees.split(',') : []);
+
+    const inDueBucket = (card, bucket) => {
+        const due = card.dataset.due;
+        const { today, weekEnd } = board.dataset;
+        if (bucket === 'none') return !due;
+        if (!due) return false;
+        if (bucket === 'overdue') return due < today && card.dataset.done !== '1';
+        if (bucket === 'today') return due === today;
+        return due >= today && due <= weekEnd;
+    };
 
     const matches = (card) => {
         if (state.search && !card.dataset.search.includes(state.search)) return false;
-        if (state.assignee.size && !state.assignee.has(card.dataset.assignee)) return false;
+        if (state.assignee.size) {
+            const ids = assigneesOf(card);
+            if (!(ids.length ? ids.some((id) => state.assignee.has(id)) : state.assignee.has('none'))) return false;
+        }
         if (state.priority.size && !state.priority.has(card.dataset.priority)) return false;
+        if (state.due.size && ![...state.due].some((bucket) => inDueBucket(card, bucket))) return false;
         if (state.labels.size) {
             const labels = card.dataset.labels ? card.dataset.labels.split(',') : [];
             if (!labels.some((id) => state.labels.has(id))) return false;
@@ -115,7 +131,7 @@
         }
         if (event.target.closest('[data-filter-clear]')) {
             state.search = '';
-            ['assignee', 'priority', 'labels'].forEach((k) => state[k].clear());
+            ['assignee', 'priority', 'due', 'labels'].forEach((k) => state[k].clear());
             filters.querySelector('[data-filter-search]').value = '';
             filters.querySelectorAll('[data-filter]').forEach((box) => { box.checked = false; });
             filters.querySelectorAll('[data-filter-assignee]').forEach((a) => a.setAttribute('aria-pressed', 'false'));
@@ -209,24 +225,29 @@
         placeMenu();
     };
 
+    const syncAssignees = (card) => {
+        const ids = assigneesOf(card);
+        menu.querySelectorAll('[data-card-assign]').forEach((item) => {
+            const id = item.dataset.cardAssign;
+            const on = id === '' ? ids.length === 0 : ids.includes(id);
+            item.setAttribute('aria-checked', on ? 'true' : 'false');
+            item.querySelector('[data-check]').hidden = !on;
+        });
+        menu.querySelector('[data-card-assignees]').textContent = ids.length > 1
+            ? `${ids.length}`
+            : (ids.length ? menu.querySelector(`[data-card-assign="${ids[0]}"] [data-name]`)?.textContent ?? '' : '');
+    };
+
     const openMenu = (card, button) => {
         menuCard = card;
         menuButton = button;
         const current = card.closest('[data-column]').dataset.column;
-        const assignee = card.dataset.assignee === 'none' ? '' : card.dataset.assignee;
         menu.querySelector('[data-card-open]').href = card.dataset.href;
         menu.querySelectorAll('[data-card-move]').forEach((item) => {
             item.disabled = item.dataset.cardMove === current;
             item.classList.toggle('opacity-40', item.disabled);
         });
-        menu.querySelectorAll('[data-card-assign]').forEach((item) => {
-            const on = item.dataset.cardAssign === assignee;
-            item.setAttribute('aria-checked', on ? 'true' : 'false');
-            item.querySelector('[data-check]').hidden = !on;
-        });
-        menu.querySelector('[data-card-assignee]').textContent = assignee
-            ? menu.querySelector(`[data-card-assign="${assignee}"] [data-name]`)?.textContent ?? ''
-            : '';
+        syncAssignees(card);
         menu.classList.remove('hidden');
         showView('main');
     };
@@ -247,12 +268,21 @@
     };
 
     const assignViaMenu = (card, contactId) => {
-        if ((card.dataset.assignee === 'none' ? '' : card.dataset.assignee) === contactId) return;
-        window.api('PATCH', taskUrl(card.dataset.card), { assignee_id: contactId === '' ? null : Number(contactId) })
+        const current = assigneesOf(card);
+        if (contactId === '' && !current.length) return;
+        const ids = contactId === ''
+            ? []
+            : (current.includes(contactId) ? current.filter((id) => id !== contactId) : [...current, contactId]);
+        send('PATCH', taskUrl(card.dataset.card), { assignees: ids.map(Number) })
             .then((data) => {
                 const fresh = fromHtml(data.card);
                 card.replaceWith(fresh);
                 if (!matches(fresh)) fresh.classList.add('hidden');
+                if (menuCard === card) {
+                    menuCard = fresh;
+                    menuButton = fresh.querySelector('[data-card-menu]');
+                    syncAssignees(fresh);
+                }
             })
             .catch(() => {});
     };

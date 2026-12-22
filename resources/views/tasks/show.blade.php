@@ -180,12 +180,11 @@
 
                 <dl class="mt-5 space-y-4 text-sm">
                     <div class="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3">
-                        <dt><label for="field-assignee" class="text-neutral-500 dark:text-neutral-400">{{ __('app.tasks.assignee') }}</label></dt>
+                        <dt><label for="field-assignees" class="text-neutral-500 dark:text-neutral-400">{{ __('app.tasks.assignee') }}</label></dt>
                         <dd>
-                            <select id="field-assignee" data-task-field="assignee_id" data-searchable class="{{ $ui::INPUT }}">
-                                <option value="">{{ __('app.tasks.unassigned') }}</option>
+                            <select id="field-assignees" multiple data-task-assignees data-searchable @disabled(! $canEdit) data-placeholder="{{ __('app.tasks.unassigned') }}" class="{{ $ui::INPUT }}">
                                 @foreach ($contacts as $contact)
-                                    <option value="{{ $contact->id }}" data-icon="{{ view('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]'])->render() }}" @selected($task->assignee_id === $contact->id)>{{ $contact->name }}</option>
+                                    <option value="{{ $contact->id }}" data-icon="{{ view('partials.avatar', ['name' => $contact->name, 'color' => $contact->color, 'photo' => $contact->photoUrl(), 'class' => 'size-5', 'text' => 'text-[9px]'])->render() }}" @selected($task->assignees->contains($contact))>{{ $contact->name }}</option>
                                 @endforeach
                             </select>
                         </dd>

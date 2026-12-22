@@ -37,10 +37,10 @@ class SampleProject
         $tasks = [
             [1, 'research', 'medium', 5, 1, [1], null, -20, 3, [['a', true], ['b', true]], true],
             [2, 'wireframes', 'high', 5, 2, [3], null, -14, 5, [['a', true], ['b', true], ['c', true]], false],
-            [3, 'design_system', 'high', 4, 2, [3, 1], 3, -6, 8, [['a', true], ['b', true], ['c', false]], true],
-            [4, 'auth', 'highest', 3, 3, [2], 2, -3, 5, [['a', true], ['b', false]], true],
+            [3, 'design_system', 'high', 4, [2, 1], [3, 1], 3, -6, 8, [['a', true], ['b', true], ['c', false]], true],
+            [4, 'auth', 'highest', 3, [3, 1], [2], 2, -3, 5, [['a', true], ['b', false]], true],
             [5, 'homepage', 'high', 3, 1, [1], 1, -2, 5, [], false],
-            [6, 'contact_form_bug', 'highest', 3, 3, [1, 2], -1, -1, 2, [], true],
+            [6, 'contact_form_bug', 'highest', 3, [3, 1], [1, 2], -1, -1, 2, [], true],
             [7, 'seo', 'medium', 2, 1, [1], 5, null, 3, [['a', false], ['b', false]], false],
             [8, 'api_docs', 'low', 2, 3, [4], 9, null, 2, [], false],
             [9, 'analytics', 'low', 2, null, [2], 12, null, 1, [], false],
@@ -80,7 +80,7 @@ class SampleProject
                 'description' => $s("tasks.{$t[1]}.description"),
                 'priority' => $t[2],
                 'status' => $t[3],
-                'assignee' => $t[4],
+                'assignees' => (array) $t[4],
                 'labels' => $t[5],
                 'due_on' => $t[6] === null ? null : $day($t[6]),
                 'start_on' => $t[7] === null ? null : $day($t[7]),
@@ -101,7 +101,7 @@ class SampleProject
     }
 
     /**
-     * Task rows: number, text key, priority, column, assignee, labels, due and start offsets in days, estimate.
+     * Task rows: number, text key, priority, column, assignees, labels, due and start offsets in days, estimate.
      *
      * @return list<array<string, mixed>>
      */
@@ -113,7 +113,7 @@ class SampleProject
             'title' => $s("extra.{$project}.tasks.{$t[1]}"),
             'priority' => $t[2],
             'status' => $t[3],
-            'assignee' => $t[4],
+            'assignees' => (array) $t[4],
             'labels' => $t[5],
             'due_on' => $t[6] === null ? null : $day($t[6]),
             'start_on' => $t[7] === null ? null : $day($t[7]),
@@ -145,7 +145,7 @@ class SampleProject
                     ['ref' => 3, 'name' => 'Iker Sanz', 'email' => 'iker@example.com', 'role' => $s('extra.roles.qa'), 'color' => '#f59e0b'],
                 ],
                 'tasks' => $tasks('mobile', [
-                    [1, 'onboarding', 'high', 4, 1, [1, 2], null, -12, 5],
+                    [1, 'onboarding', 'high', 4, [1, 2], [1, 2], null, -12, 5],
                     [2, 'push', 'high', 3, 2, [3], 4, -3, 8],
                     [3, 'offline', 'medium', 2, 2, [1, 2], 14, null, 8],
                     [4, 'crash', 'highest', 3, 1, [2], 0, -1, 2],
@@ -180,7 +180,7 @@ class SampleProject
                     [1, 'newsletter', 'high', 2, 2, [2], 2, -2, 3],
                     [2, 'social', 'medium', 1, 2, [1], 6, null, 2],
                     [3, 'press', 'medium', 1, null, [3], 9, null, 3],
-                    [4, 'video', 'high', 3, 1, [1], 3, -5, 5],
+                    [4, 'video', 'high', 3, [1, 2], [1], 3, -5, 5],
                     [5, 'landing', 'highest', 2, 1, [2], 1, -4, 5],
                     [6, 'ads', 'low', 4, 2, [1], null, -6, 1],
                 ]),

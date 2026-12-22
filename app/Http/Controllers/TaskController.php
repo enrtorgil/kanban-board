@@ -18,7 +18,7 @@ class TaskController extends Controller
         $validated = $request->validate($this->rules($request, $project, creating: true));
 
         $task = DB::transaction(function () use ($request, $project, $validated) {
-            $task = new Task(collect($validated)->except('labels')->all());
+            $task = new Task(collect($validated)->except(['labels', 'assignees', 'version'])->all());
             $task->priority ??= Priority::Medium;
             $task->project()->associate($project);
             $task->number = $project->takeNumber();
@@ -26,6 +26,7 @@ class TaskController extends Controller
             $task->position = (int) $project->tasks()->where('status_id', $task->status_id)->max('position') + 1;
             $task->save();
             $task->labels()->sync($validated['labels'] ?? []);
+            $task->assignees()->sync($validated['assignees'] ?? []);
 
             return $task;
         });
@@ -41,7 +42,7 @@ class TaskController extends Controller
     public function show(Request $request, Project $project, Task $task): View
     {
         $task->setRelation('project', $project)->load([
-            'status', 'assignee', 'labels', 'subtasks', 'creator',
+            'status', 'assignees', 'labels', 'subtasks', 'creator',
             'comments.user', 'activities.user',
         ]);
         $project->load(['statuses', 'labels']);
@@ -68,7 +69,11 @@ class TaskController extends Controller
             $task->save();
 
             if ($request->has('labels')) {
-                $this->syncLabels($request, $task, $validated['labels'] ?? []);
+                $this->syncNamed($request, $task, 'labels', $validated['labels'] ?? []);
+            }
+
+            if ($request->has('assignees')) {
+                $this->syncNamed($request, $task, 'assignees', $validated['assignees'] ?? []);
             }
         });
 
@@ -107,7 +112,8 @@ class TaskController extends Controller
             'status_id' => [$creating ? 'required' : 'sometimes', 'integer', Rule::exists('statuses', 'id')->where('project_id', $project->id)],
             'description' => [$optional, 'nullable', 'string', 'max:20000'],
             'priority' => [$optional, Rule::enum(Priority::class)],
-            'assignee_id' => [$optional, 'nullable', 'integer', Rule::exists('contacts', 'id')->where('user_id', $request->user()->id)],
+            'assignees' => [$optional, 'nullable', 'array', 'max:20'],
+            'assignees.*' => ['integer', Rule::exists('contacts', 'id')->where('user_id', $project->user_id)],
             'start_on' => [$optional, 'nullable', 'date'],
             'due_on' => [$optional, 'nullable', 'date'],
             'estimate' => [$optional, 'nullable', 'integer', 'min:0', 'max:999'],
@@ -117,17 +123,20 @@ class TaskController extends Controller
     }
 
     /**
+     * Syncs labels or assignees and writes the names before and after to the history.
+     *
+     * @param  'labels'|'assignees'  $relation
      * @param  list<int>  $ids
      */
-    private function syncLabels(Request $request, Task $task, array $ids): void
+    private function syncNamed(Request $request, Task $task, string $relation, array $ids): void
     {
-        $before = $task->labels()->pluck('name')->sort()->values();
-        $task->labels()->sync($ids);
-        $after = $task->labels()->pluck('name')->sort()->values();
+        $before = $task->{$relation}()->pluck('name')->sort()->values();
+        $task->{$relation}()->sync($ids);
+        $after = $task->{$relation}()->pluck('name')->sort()->values();
 
         if ($before->all() !== $after->all()) {
             $task->activities()->create([
-                'event' => 'labels',
+                'event' => $relation,
                 'user_id' => $request->user()->id,
                 'old_value' => mb_substr($before->implode(', '), 0, 255) ?: null,
                 'new_value' => mb_substr($after->implode(', '), 0, 255) ?: null,
