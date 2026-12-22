@@ -24,12 +24,14 @@ class TransferController extends Controller
     public function import(Request $request): RedirectResponse
     {
         $request->validate([
+            'replace' => ['nullable', 'boolean'],
             'file' => ['required', 'file', 'max:'.(ProjectImporter::MAX_BYTES / 1024), 'extensions:json', 'mimetypes:application/json,text/plain'],
         ]);
 
         $projects = ProjectImporter::import(
             $request->user(),
             ProjectImporter::decode((string) $request->file('file')->get()),
+            $request->boolean('replace'),
         );
 
         $redirect = $projects->count() === 1

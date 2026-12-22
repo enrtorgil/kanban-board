@@ -51,6 +51,7 @@ class ProjectExporter
         $contactRefs = $contacts->pluck('id')->flip()->map(fn ($index) => $index + 1);
 
         return [
+            'uid' => $project->uuid,
             'name' => $project->name,
             'description' => $project->description,
             'color' => $project->color,

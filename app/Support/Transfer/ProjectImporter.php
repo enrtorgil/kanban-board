@@ -42,14 +42,15 @@ class ProjectImporter
     }
 
     /**
-     * Creates every project of the document for the user. All or nothing.
+     * Creates every project of the document for the user. All or nothing. With `$replace`, a project the user
+     * already owns (same `uid`) is rebuilt from the file and keeps its members; otherwise it comes in as a copy.
      *
      * @param  array<string, mixed>  $data
      * @return Collection<int, Project>
      *
      * @throws ValidationException
      */
-    public static function import(User $user, array $data): Collection
+    public static function import(User $user, array $data, bool $replace = false): Collection
     {
         $validator = Validator::make($data, self::rules());
 
@@ -60,7 +61,7 @@ class ProjectImporter
         }
 
         return DB::transaction(fn () => collect($data['projects'])
-            ->map(fn (array $project) => self::project($user, $project)));
+            ->map(fn (array $project) => self::project($user, $project, $replace)));
     }
 
     /**
@@ -75,6 +76,7 @@ class ProjectImporter
             'format' => ['required', Rule::in([ProjectExporter::FORMAT])],
             'version' => ['required', 'integer', Rule::in([ProjectExporter::VERSION])],
             'projects' => ['required', 'array', 'min:1', 'max:50'],
+            $p.'uid' => ['nullable', 'uuid'],
             $p.'name' => ['required', 'string', 'max:120'],
             $p.'description' => ['nullable', 'string', 'max:10000'],
             $p.'color' => ['nullable', 'string', 'max:7'],
@@ -130,8 +132,18 @@ class ProjectImporter
     /**
      * @param  array<string, mixed>  $data
      */
-    private static function project(User $user, array $data): Project
+    private static function project(User $user, array $data, bool $replace): Project
     {
+        $uid = $data['uid'] ?? null;
+        $existing = $uid ? Project::query()->where('uuid', $uid)->first() : null;
+        $kept = null;
+
+        if ($existing && $replace && $existing->isOwnedBy($user)) {
+            $kept = self::keep($existing, $user);
+            $existing->delete();
+            $existing = null;
+        }
+
         $project = new Project([
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
@@ -140,8 +152,13 @@ class ProjectImporter
             'ends_on' => self::date($data['ends_on'] ?? null),
         ]);
         $project->user()->associate($user);
+        $project->uuid = $existing ? null : $uid;
         $project->archived_at = ($data['archived'] ?? false) ? now() : null;
         $project->save();
+
+        if ($kept) {
+            self::restore($project, $user, $kept);
+        }
 
         $statuses = [];
         foreach (array_values($data['statuses']) as $position => $status) {
@@ -222,6 +239,40 @@ class ProjectImporter
         $project->save();
 
         return $project;
+    }
+
+    /**
+     * Members, invitations and the owner's favorite mark of a project about to be replaced.
+     *
+     * @return array{members: array<int, array<string, mixed>>, invitations: list<array<string, mixed>>, favorite: bool}
+     */
+    private static function keep(Project $project, User $owner): array
+    {
+        return [
+            'members' => $project->members()->where('users.id', '!=', $owner->id)->get()
+                ->mapWithKeys(fn (User $member) => [$member->id => ['role' => $member->pivot->role, 'is_favorite' => (bool) $member->pivot->is_favorite]])
+                ->all(),
+            'invitations' => $project->invitations()->get()
+                ->map(fn ($invitation) => $invitation->only(['email', 'role', 'token', 'invited_by']))
+                ->all(),
+            'favorite' => $project->isFavoriteFor($owner),
+        ];
+    }
+
+    /**
+     * @param  array{members: array<int, array<string, mixed>>, invitations: list<array<string, mixed>>, favorite: bool}  $kept
+     */
+    private static function restore(Project $project, User $owner, array $kept): void
+    {
+        $project->members()->attach($kept['members']);
+        $project->members()->updateExistingPivot($owner->id, ['is_favorite' => $kept['favorite']]);
+
+        foreach ($kept['invitations'] as $row) {
+            $invitation = $project->invitations()->make(['email' => $row['email'], 'role' => $row['role']]);
+            $invitation->token = $row['token'];
+            $invitation->invited_by = $row['invited_by'];
+            $invitation->save();
+        }
     }
 
     /**

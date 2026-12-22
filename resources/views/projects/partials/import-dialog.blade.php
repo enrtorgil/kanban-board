@@ -13,7 +13,15 @@
                 </button>
             </div>
 
-            <label class="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/50 dark:border-white/15 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5">
+            <div class="mt-5 flex items-start gap-3 rounded-lg bg-neutral-50 px-3.5 py-3 ring-1 ring-neutral-200 dark:bg-white/[0.03] dark:ring-white/10">
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-neutral-800 dark:text-neutral-200">{{ __('app.transfer.replace') }}</p>
+                    <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.transfer.replace_hint') }}</p>
+                </div>
+                @include('partials.toggle', ['name' => 'replace', 'label' => null])
+            </div>
+
+            <label class="mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 px-4 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/50 dark:border-white/15 dark:hover:border-brand-500/50 dark:hover:bg-brand-500/5">
                 @include('partials.icon', ['name' => 'upload', 'class' => 'size-7 text-brand-600 dark:text-brand-400'])
                 <span class="text-sm font-medium text-neutral-700 dark:text-neutral-200">{{ __('app.transfer.choose_file') }}</span>
                 <span class="text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.transfer.file_hint', ['max' => 5]) }}</span>
