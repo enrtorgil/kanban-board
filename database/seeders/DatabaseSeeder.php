@@ -9,18 +9,23 @@ use App\Support\Members;
 use App\Support\SampleProject;
 use Illuminate\Database\Seeder;
 
-/** Local and demo data only: elsewhere the first account that registers becomes the administrator. */
+/** Local data only: the demo takes guests and elsewhere the first account that registers becomes the administrator. */
 class DatabaseSeeder extends Seeder
 {
+    public const ACCOUNTS = [
+        User::ROLE_SUPERADMIN => ['name' => 'Superadmin', 'email' => 'superadmin@kanban.test', 'password' => 'superadmin1234'],
+        User::ROLE_USER => ['name' => 'User', 'email' => 'user@kanban.test', 'password' => 'user1234'],
+    ];
+
     public function run(): void
     {
-        if (! app()->environment('local') && ! Demo::enabled()) {
+        if (! app()->environment('local') || Demo::enabled()) {
             return;
         }
 
         app()->setLocale('es');
 
-        foreach (Demo::ACCOUNTS as $role => $account) {
+        foreach (self::ACCOUNTS as $role => $account) {
             $user = User::query()->firstOrCreate(
                 ['email' => $account['email']],
                 ['name' => $account['name'], 'password' => $account['password'], 'locale' => 'es'],
@@ -32,8 +37,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $admin = User::query()->where('email', Demo::ACCOUNTS[User::ROLE_SUPERADMIN]['email'])->first();
-        $user = User::query()->where('email', Demo::ACCOUNTS[User::ROLE_USER]['email'])->first();
+        $admin = User::query()->where('email', self::ACCOUNTS[User::ROLE_SUPERADMIN]['email'])->first();
+        $user = User::query()->where('email', self::ACCOUNTS[User::ROLE_USER]['email'])->first();
         $shared = $admin->ownedProjects()->orderBy('id')->skip(1)->first();
 
         if ($shared && $shared->roleFor($user) === null) {

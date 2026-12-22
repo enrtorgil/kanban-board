@@ -11,10 +11,12 @@
         <p class="text-sm font-semibold text-neutral-900 dark:text-white">{{ __('app.guest.session') }}</p>
         <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{{ __('app.guest.banner', ['hours' => \App\Support\Guests::TTL_HOURS]) }}</p>
         <div class="mt-3 grid gap-2">
-            <a href="{{ route('profile.edit') }}" class="{{ $ui::BTN_PRIMARY }} justify-center">
-                @include('partials.icon', ['name' => 'sparkles'])
-                {{ __('app.guest.banner_claim') }}
-            </a>
+            @if (\App\Http\Controllers\Auth\RegisterController::open())
+                <a href="{{ route('profile.edit') }}" class="{{ $ui::BTN_PRIMARY }} justify-center">
+                    @include('partials.icon', ['name' => 'sparkles'])
+                    {{ __('app.guest.banner_claim') }}
+                </a>
+            @endif
             <a href="{{ route('projects.export-all') }}" class="{{ $ui::BTN_SECONDARY }} justify-center">
                 @include('partials.icon', ['name' => 'download'])
                 {{ __('app.guest.banner_export') }}

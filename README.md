@@ -36,7 +36,7 @@ Open-source kanban board. Plan projects in columns, track every task and keep yo
 
 - Sign up to keep your projects, or continue as a guest: guest sessions are removed after 24 hours without activity, and can be turned into an account at any time
 - Import and export one or all projects as JSON, with columns, labels, contacts, tasks, subtasks and comments; an import can replace the project it came from instead of adding a copy
-- Optional demo mode (`APP_DEMO=true`): one-click accounts and a nightly reset
+- Optional demo mode (`APP_DEMO=true`): guests only, no sign-up, and a nightly reset
 
 ### Everywhere
 

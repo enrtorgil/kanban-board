@@ -514,7 +514,8 @@ return [
         'sign_in_to_join' => 'Sign in or create an account to join :project.',
         'guest_cannot_join' => 'A guest cannot join shared projects: save your workspace as an account and open the link again.',
         'guest_cannot_share' => 'Save your workspace as an account to share projects.',
-        'guest_hint' => 'Guests cannot share projects. Save your workspace as an account to invite other people.',
+        'guest_hint' => 'Guests cannot share projects.',
+        'guest_hint_claim' => 'Save your workspace as an account to invite other people.',
         'shared' => 'Shared',
         'owner_is' => 'By :name',
         'count' => ':count member|:count members',
@@ -548,9 +549,8 @@ return [
 
     'demo' => [
         'banner' => 'Demo: data resets every night.',
-        'access_title' => 'Demo access',
-        'access_hint' => 'Sign in with one click with either account.',
-        'locked' => 'The email, password, picture and status of the demo accounts cannot be changed.',
+        'title' => 'Try the demo',
+        'hint' => 'Enter as a guest, no sign-up needed: you get three sample projects to play with.',
         'instance_locked' => 'Installation settings are locked in the demo.',
     ],
 

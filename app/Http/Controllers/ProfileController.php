@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Models\Task;
 use App\Models\User;
-use App\Support\Demo;
 use App\Support\Photo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,10 +48,6 @@ class ProfileController extends Controller
                 'nullable', 'current_password',
             ],
         ]);
-
-        if (Demo::protects($user) && ($validated['email'] !== $user->email || filled($validated['password'] ?? null))) {
-            throw ValidationException::withMessages(['email' => __('app.demo.locked')]);
-        }
 
         $user->fill(['name' => $validated['name'], 'email' => $validated['email']]);
 
@@ -119,10 +114,6 @@ class ProfileController extends Controller
         $user = $request->user();
         abort_if($user->is_guest, 403);
 
-        if (Demo::protects($user)) {
-            throw ValidationException::withMessages(['photo' => __('app.demo.locked')]);
-        }
-
         return $user;
     }
 
@@ -132,10 +123,6 @@ class ProfileController extends Controller
         abort_if($user->is_guest, 403);
 
         $request->validate(['current_password' => ['required', 'current_password']]);
-
-        if (Demo::protects($user)) {
-            throw ValidationException::withMessages(['current_password' => __('app.demo.locked')]);
-        }
 
         $otherAdmins = User::role(User::ROLE_SUPERADMIN)->whereKeyNot($user->id)->where('is_active', true)->exists();
         if ($user->isSuperadmin() && ! $otherAdmins) {

@@ -14,7 +14,7 @@
     @if ($me->is_guest)
         <p class="mt-4 flex gap-2 rounded-lg bg-amber-500/10 px-3 py-2.5 text-sm text-amber-800 dark:text-amber-200">
             @include('partials.icon', ['name' => 'info', 'class' => 'mt-0.5 size-4 shrink-0'])
-            {{ __('app.members.guest_hint') }}
+            {{ __('app.members.guest_hint') }}@if (\App\Http\Controllers\Auth\RegisterController::open()) {{ __('app.members.guest_hint_claim') }}@endif
         </p>
     @else
         <form method="POST" action="{{ route('projects.members.store', $project) }}" class="mt-4 grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">

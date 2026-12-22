@@ -22,6 +22,7 @@ Artisan::command('demo:reset', function () {
 
     $this->call('migrate:fresh', ['--seed' => true, '--force' => true]);
     Storage::disk('local')->deleteDirectory('contacts');
+    Storage::disk('local')->deleteDirectory('users');
     Cache::flush();
 
     return 0;

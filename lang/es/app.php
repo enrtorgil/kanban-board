@@ -514,7 +514,8 @@ return [
         'sign_in_to_join' => 'Inicia sesión o crea una cuenta para unirte a :project.',
         'guest_cannot_join' => 'Un invitado no puede unirse a proyectos compartidos: guarda tu espacio como cuenta y abre el enlace otra vez.',
         'guest_cannot_share' => 'Guarda tu espacio como cuenta para compartir proyectos.',
-        'guest_hint' => 'Los invitados no pueden compartir proyectos. Guarda tu espacio como cuenta para invitar a otras personas.',
+        'guest_hint' => 'Los invitados no pueden compartir proyectos.',
+        'guest_hint_claim' => 'Guarda tu espacio como cuenta para invitar a otras personas.',
         'shared' => 'Compartido',
         'owner_is' => 'De :name',
         'count' => ':count miembro|:count miembros',
@@ -548,9 +549,8 @@ return [
 
     'demo' => [
         'banner' => 'Demo: los datos se reinician cada noche.',
-        'access_title' => 'Acceso a la demo',
-        'access_hint' => 'Entra con un clic con cualquiera de las dos cuentas.',
-        'locked' => 'En la demo no se puede cambiar el email, la contraseña, la foto ni el estado de estas cuentas.',
+        'title' => 'Prueba la demo',
+        'hint' => 'Entra como invitado, sin registrarte: tendrás tres proyectos de ejemplo para tocar lo que quieras.',
         'instance_locked' => 'En la demo los ajustes de la instalación están bloqueados.',
     ],
 

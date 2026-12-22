@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Demo;
 use App\Support\Members;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,10 +53,10 @@ class RegisterController extends Controller
         ];
     }
 
-    /** Registration can be closed by the admin, except while the instance has no admin yet. */
+    /** Registration can be closed by the admin, except while the instance has no admin yet. The public demo only takes guests. */
     public static function open(): bool
     {
-        return Setting::enabled('allow_registration') || self::firstAccount();
+        return ! Demo::enabled() && (Setting::enabled('allow_registration') || self::firstAccount());
     }
 
     /** The first account of a fresh install becomes its administrator. */
