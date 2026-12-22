@@ -375,7 +375,15 @@ return [
     ],
 
     'profile' => [
+        'delete_shared' => 'You share these projects with other people and they will be deleted for them too. Hand them over first from their settings:',
         'subtitle' => 'Your name, email and password.',
+        'photo_saved' => 'Picture updated.',
+        'photo_removed' => 'Picture removed.',
+        'photo_hint' => 'Click the picture to upload a photo: JPG, PNG or WebP up to 8 MB, cropped to a square.',
+        'photo_change' => 'Change picture',
+        'details' => 'Account details',
+        'details_hint' => 'How you show up in the app and the email you sign in with.',
+        'tasks' => 'Tasks',
         'member_since' => 'member since :date',
         'change_password' => 'Change password',
         'change_password_hint' => 'Leave it blank to keep the current one.',
@@ -478,7 +486,7 @@ return [
         'banner' => 'Demo: data resets every night.',
         'access_title' => 'Demo access',
         'access_hint' => 'Sign in with one click with either account.',
-        'locked' => 'The email, password and status of the demo accounts cannot be changed.',
+        'locked' => 'The email, password, picture and status of the demo accounts cannot be changed.',
         'instance_locked' => 'Installation settings are locked in the demo.',
     ],
 

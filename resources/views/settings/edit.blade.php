@@ -80,9 +80,9 @@
                 </h2>
                 <p class="mt-0.5 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.settings.language_hint') }}</p>
                 <div class="mt-4 flex gap-2">
-                    <select id="locale" name="locale" class="{{ $ui::INPUT }}">
+                    <select id="locale" name="locale" data-searchable class="{{ $ui::INPUT }}">
                         @foreach ($languages as $code => $name)
-                            <option value="{{ $code }}" @selected(old('locale', $user->locale ?: app()->getLocale()) === $code)>{{ $name }}</option>
+                            <option value="{{ $code }}" data-icon="{{ view('partials.flags.'.$code, ['class' => 'h-3.5 w-5'])->render() }}" @selected(old('locale', $user->locale ?: app()->getLocale()) === $code)>{{ $name }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="{{ $ui::BTN_PRIMARY }} shrink-0">{{ __('app.common.save') }}</button>

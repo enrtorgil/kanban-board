@@ -265,7 +265,7 @@ document.querySelectorAll('[data-photo-field]').forEach((field) => {
             const img = document.createElement('img');
             img.src = reader.result;
             img.alt = '';
-            img.className = 'size-16 rounded-full object-cover ring-2 ring-white dark:ring-neutral-900';
+            img.className = 'size-16 rounded-full object-cover';
             preview.replaceChildren(img);
         });
         reader.readAsDataURL(file);

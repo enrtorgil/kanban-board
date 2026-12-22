@@ -8,7 +8,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Colors;
-use App\Support\ContactPhoto;
+use App\Support\Photo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -256,7 +256,7 @@ class ProjectImporter
             }
 
             if (! $contact->photo && filled($row['photo'] ?? null)) {
-                ContactPhoto::fromDataUri($contact, $row['photo']);
+                Photo::fromDataUri($contact, $row['photo']);
             }
 
             $map[$row['ref']] = $contact;

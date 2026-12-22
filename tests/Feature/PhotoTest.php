@@ -9,7 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-class ContactPhotoTest extends TestCase
+class PhotoTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -34,6 +34,23 @@ class ContactPhotoTest extends TestCase
 
         $this->actingAs($user)->put("/contacts/{$contact->id}", ['name' => 'Ada', 'color' => '#6366f1', 'remove_photo' => '1']);
         $this->assertNull($contact->refresh()->photo);
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_users_set_their_own_picture(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/profile/photo', ['photo' => UploadedFile::fake()->image('me.png', 400, 400)])->assertSessionHasNoErrors();
+        $path = $user->refresh()->photo;
+        Storage::disk('local')->assertExists($path);
+
+        $this->get($user->photoUrl())->assertOk();
+        $this->actingAs(User::factory()->create())->get($user->photoUrl())->assertForbidden();
+
+        $this->actingAs($user)->delete('/profile/photo');
+        $this->assertNull($user->refresh()->photo);
         Storage::disk('local')->assertMissing($path);
     }
 

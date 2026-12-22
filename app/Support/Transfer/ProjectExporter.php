@@ -4,7 +4,7 @@ namespace App\Support\Transfer;
 
 use App\Models\Project;
 use App\Models\Task;
-use App\Support\ContactPhoto;
+use App\Support\Photo;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
@@ -78,7 +78,7 @@ class ProjectExporter
                 'role' => $contact->role,
                 'color' => $contact->color,
                 'notes' => $contact->notes,
-                'photo' => ContactPhoto::toDataUri($contact),
+                'photo' => Photo::toDataUri($contact),
             ])->all(),
             'tasks' => $project->tasks->map(fn (Task $task) => [
                 'number' => $task->number,

@@ -3,18 +3,19 @@
 namespace App\Support;
 
 use App\Models\Contact;
+use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/** Contact pictures: re-encoded as a small WebP square on the private disk and served only to the owner. */
-class ContactPhoto
+/** Contact and account pictures: re-encoded as a small WebP square on the private disk, never served publicly. */
+class Photo
 {
     public const SIZE = 256;
 
     public const MAX_PIXELS = 40_000_000;
 
     /** Stores the picture and replaces the previous one; false when the bytes are not a readable image. */
-    public static function store(Contact $contact, string $bytes): bool
+    public static function store(Contact|User $owner, string $bytes): bool
     {
         $info = @getimagesizefromstring($bytes);
         if ($info === false || $info[0] * $info[1] > self::MAX_PIXELS) {
@@ -41,10 +42,11 @@ class ContactPhoto
         imagewebp($square, null, 82);
         $webp = (string) ob_get_clean();
 
-        $previous = $contact->photo;
-        $path = 'contacts/'.$contact->user_id.'/'.Str::random(24).'.webp';
+        $previous = $owner->photo;
+        $folder = $owner instanceof User ? 'users/'.$owner->id : 'contacts/'.$owner->user_id;
+        $path = $folder.'/'.Str::random(24).'.webp';
         Storage::disk('local')->put($path, $webp);
-        $contact->forceFill(['photo' => $path])->save();
+        $owner->forceFill(['photo' => $path])->save();
 
         if ($previous) {
             Storage::disk('local')->delete($previous);
@@ -53,11 +55,11 @@ class ContactPhoto
         return true;
     }
 
-    public static function delete(Contact $contact): void
+    public static function delete(Contact|User $owner): void
     {
-        if ($contact->photo) {
-            Storage::disk('local')->delete($contact->photo);
-            $contact->forceFill(['photo' => null])->save();
+        if ($owner->photo) {
+            Storage::disk('local')->delete($owner->photo);
+            $owner->forceFill(['photo' => null])->save();
         }
     }
 

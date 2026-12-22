@@ -57,7 +57,10 @@ class User extends Authenticatable implements HasLocalePreference
 
     protected static function booted(): void
     {
-        static::deleted(fn (User $user) => Storage::disk('local')->deleteDirectory('contacts/'.$user->id));
+        static::deleted(function (User $user) {
+            Storage::disk('local')->deleteDirectory('contacts/'.$user->id);
+            Storage::disk('local')->deleteDirectory('users/'.$user->id);
+        });
     }
 
     protected function casts(): array
@@ -73,7 +76,18 @@ class User extends Authenticatable implements HasLocalePreference
         ];
     }
 
-    public function projects(): HasMany
+    public function photoUrl(): ?string
+    {
+        return $this->photo ? route('users.photo', ['user' => $this, 'v' => pathinfo($this->photo, PATHINFO_FILENAME)]) : null;
+    }
+
+    /** Projects the user owns or was invited to. */
+    public function projects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class)->withPivot('role', 'is_favorite');
+    }
+
+    public function ownedProjects(): HasMany
     {
         return $this->hasMany(Project::class);
     }

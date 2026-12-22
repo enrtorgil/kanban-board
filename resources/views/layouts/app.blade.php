@@ -109,8 +109,8 @@
 
             <button type="button" data-dropdown-trigger
                     class="flex w-full items-center gap-3 rounded-xl p-2 text-left transition hover:bg-neutral-100 dark:hover:bg-white/5">
-                @include('partials.avatar', ['name' => $user->name, 'guest' => $user->is_guest, 'color' => null, 'photo' => null, 'title' => null, 'class' => 'size-9', 'text' => 'text-sm'])
-                <span class="min-w-0 flex-1">
+                @include('partials.avatar', ['name' => $user->name, 'guest' => $user->is_guest, 'color' => null, 'photo' => $user->photoUrl(), 'title' => null, 'class' => 'size-9', 'text' => 'text-sm'])
+                <span class="sidebar-user-text min-w-0 flex-1">
                     <span class="block truncate text-sm font-medium text-neutral-900 dark:text-white">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $user->is_guest ? __('app.guest.session') : $user->email }}</span>
                 </span>

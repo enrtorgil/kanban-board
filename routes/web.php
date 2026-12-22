@@ -52,6 +52,9 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post('/profile/photo', [ProfileController::class, 'updatePhoto'])->name('profile.photo');
+    Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::get('/users/{user}/photo', [ProfileController::class, 'photo'])->name('users.photo');
     Route::post('/profile/claim', [ProfileController::class, 'claim'])->middleware('throttle:auth')->name('profile.claim');
 
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');

@@ -375,7 +375,15 @@ return [
     ],
 
     'profile' => [
+        'delete_shared' => 'Estos proyectos los compartes con otras personas y se borrarán también para ellas. Traspásalos antes desde sus ajustes:',
         'subtitle' => 'Tu nombre, email y contraseña.',
+        'photo_saved' => 'Foto actualizada.',
+        'photo_removed' => 'Foto quitada.',
+        'photo_hint' => 'Pulsa en la imagen para subir una foto: JPG, PNG o WebP de hasta 8 MB, recortada en cuadrado.',
+        'photo_change' => 'Cambiar foto',
+        'details' => 'Datos de la cuenta',
+        'details_hint' => 'Cómo te ven en la aplicación y con qué email entras.',
+        'tasks' => 'Tareas',
         'member_since' => 'desde el :date',
         'change_password' => 'Cambiar contraseña',
         'change_password_hint' => 'Déjala en blanco para mantener la actual.',
@@ -478,7 +486,7 @@ return [
         'banner' => 'Demo: los datos se reinician cada noche.',
         'access_title' => 'Acceso a la demo',
         'access_hint' => 'Entra con un clic con cualquiera de las dos cuentas.',
-        'locked' => 'En la demo no se puede cambiar el email, la contraseña ni el estado de estas cuentas.',
+        'locked' => 'En la demo no se puede cambiar el email, la contraseña, la foto ni el estado de estas cuentas.',
         'instance_locked' => 'En la demo los ajustes de la instalación están bloqueados.',
     ],
 

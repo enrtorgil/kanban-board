@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Contact;
 use App\Support\Colors;
-use App\Support\ContactPhoto;
+use App\Support\Photo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -70,11 +70,11 @@ class ContactController extends Controller
     private function savePhoto(Request $request, Contact $contact): void
     {
         if ($request->hasFile('photo')) {
-            if (! ContactPhoto::store($contact, (string) $request->file('photo')->get())) {
+            if (! Photo::store($contact, (string) $request->file('photo')->get())) {
                 throw ValidationException::withMessages(['photo' => __('app.contacts.photo_invalid')]);
             }
         } elseif ($request->boolean('remove_photo')) {
-            ContactPhoto::delete($contact);
+            Photo::delete($contact);
         }
     }
 

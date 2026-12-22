@@ -3,23 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Auth\RegisterController;
+use App\Models\Task;
 use App\Models\User;
 use App\Support\Demo;
+use App\Support\Photo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
             'canClaim' => RegisterController::open(),
+            'stats' => [
+                'projects' => $user->projects()->count(),
+                'tasks' => Task::query()->whereIn('project_id', $user->projects()->select('projects.id'))->count(),
+                'contacts' => $user->contacts()->count(),
+            ],
+            'sharedOwned' => $user->ownedProjects()->has('members', '>', 1)->orderBy('name')->get(),
         ]);
     }
 
@@ -71,6 +83,47 @@ class ProfileController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('dashboard')->with('status', __('app.guest.claimed'));
+    }
+
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $user = $this->photoOwner($request);
+        $request->validate(['photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:8192']]);
+
+        if (! Photo::store($user, (string) $request->file('photo')->get())) {
+            throw ValidationException::withMessages(['photo' => __('app.contacts.photo_invalid')]);
+        }
+
+        return back()->with('status', __('app.profile.photo_saved'));
+    }
+
+    public function destroyPhoto(Request $request): RedirectResponse
+    {
+        Photo::delete($this->photoOwner($request));
+
+        return back()->with('status', __('app.profile.photo_removed'));
+    }
+
+    /** Your own picture, a fellow member's, or anyone's for a superadmin, who sees them in the user list. */
+    public function photo(Request $request, User $user): StreamedResponse
+    {
+        $viewer = $request->user();
+        abort_unless($viewer->is($user) || $viewer->isSuperadmin() || $viewer->sharesProjectWith($user), 403);
+        abort_unless($user->photo && Storage::disk('local')->exists($user->photo), 404);
+
+        return Storage::disk('local')->response($user->photo, null, ['Cache-Control' => 'private, max-age=31536000, immutable']);
+    }
+
+    private function photoOwner(Request $request): User
+    {
+        $user = $request->user();
+        abort_if($user->is_guest, 403);
+
+        if (Demo::protects($user)) {
+            throw ValidationException::withMessages(['photo' => __('app.demo.locked')]);
+        }
+
+        return $user;
     }
 
     public function destroy(Request $request): RedirectResponse
