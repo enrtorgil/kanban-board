@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <form method="POST" action="{{ route('contacts.update', $contact) }}" enctype="multipart/form-data" class="{{ $ui::CARD }} flex flex-col gap-5 sm:p-6">
             @csrf
             @method('PUT')

@@ -194,6 +194,7 @@ return [
 
     'board' => [
         'search' => 'Buscar en el tablero',
+        'jump' => 'Ir a la columna',
         'clear_filters' => 'Quitar filtros',
         'no_matches' => 'Ninguna tarea coincide con estos filtros.',
         'collapse' => 'Plegar o desplegar columna',

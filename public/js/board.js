@@ -24,8 +24,39 @@
         const wip = parseInt(column.dataset.wip, 10) || 0;
         column.querySelector('[data-column-count]').textContent = wip ? `${count} / ${wip}` : `${count}`;
         column.classList.toggle('is-over', wip > 0 && count > wip);
+        const chip = document.querySelector(`[data-jump="${column.dataset.column}"] [data-jump-count]`);
+        if (chip) chip.textContent = `${count}`;
     };
     columns().forEach(refresh);
+
+    // Column chips on phones: jump to a column and follow the one in view
+    const jump = document.querySelector('[data-board-jump]');
+    if (jump) {
+        const startOf = (column) => column.getBoundingClientRect().left - board.getBoundingClientRect().left + board.scrollLeft
+            - parseFloat(getComputedStyle(board).paddingLeft);
+        jump.addEventListener('click', (event) => {
+            const chip = event.target.closest('[data-jump]');
+            const column = chip && board.querySelector(`[data-column="${chip.dataset.jump}"]`);
+            if (column) board.scrollTo({ left: startOf(column), behavior: 'smooth' });
+        });
+        let ticking = false;
+        const follow = () => {
+            ticking = false;
+            const current = columns().reduce((best, column) => (
+                Math.abs(startOf(column) - board.scrollLeft) < Math.abs(startOf(best) - board.scrollLeft) ? column : best
+            ));
+            jump.querySelectorAll('[data-jump]').forEach((chip) => {
+                const on = chip.dataset.jump === current.dataset.column;
+                if (on === (chip.getAttribute('aria-current') === 'true')) return;
+                chip.setAttribute('aria-current', on ? 'true' : 'false');
+                if (on) jump.scrollTo({ left: chip.offsetLeft - jump.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });
+            });
+        };
+        board.addEventListener('scroll', () => {
+            if (!ticking) { ticking = true; requestAnimationFrame(follow); }
+        }, { passive: true });
+        follow();
+    }
 
     // Collapsed columns, remembered per project in this browser
     const collapseKey = `kanban:collapsed:${board.dataset.project}`;
@@ -38,14 +69,47 @@
     };
     columns().forEach((column) => column.classList.toggle('is-collapsed', collapsed.has(column.dataset.column)));
 
+    // Columns that do not fit fold on their own: the done column first, then empty ones.
+    // Columns with open work never do, one always stays open, and a column opened by hand stays open.
+    const autoFolded = new Set();
+    const opened = new Set();
+    const autoFold = () => {
+        autoFolded.forEach((id) => board.querySelector(`[data-column="${id}"]`)?.classList.remove('is-collapsed'));
+        autoFolded.clear();
+        if (window.innerWidth < 640) return;
+        const free = (column) => !collapsed.has(column.dataset.column) && !opened.has(column.dataset.column);
+        const candidates = [
+            ...columns().filter((c) => c.dataset.done === '1'),
+            ...columns().filter((c) => c.dataset.done !== '1' && cardsOf(c).length === 0),
+        ].filter(free);
+        for (const column of candidates) {
+            if (board.scrollWidth <= board.clientWidth + 1) break;
+            if (columns().filter((c) => !c.classList.contains('is-collapsed')).length <= 1) break;
+            column.classList.add('is-collapsed');
+            autoFolded.add(column.dataset.column);
+        }
+    };
+    autoFold();
+    let foldFrame = null;
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(foldFrame);
+        foldFrame = requestAnimationFrame(autoFold);
+    });
+
     board.addEventListener('click', (event) => {
         const column = event.target.closest('[data-column]');
         if (!column) return;
+        const id = column.dataset.column;
         if (event.target.closest('[data-column-collapse]')) {
             setCollapsed(column, !column.classList.contains('is-collapsed'));
         } else if (column.classList.contains('is-collapsed')) {
             setCollapsed(column, false);
+        } else {
+            return;
         }
+        autoFolded.delete(id);
+        if (column.classList.contains('is-collapsed')) opened.delete(id);
+        else opened.add(id);
     });
 
     // Filters
@@ -325,7 +389,6 @@
             closeMenu();
             moveViaMenu(card, move.dataset.cardMove);
         } else if (assign) {
-            closeMenu();
             assignViaMenu(card, assign.dataset.cardAssign);
         } else if (event.target.closest('[data-card-delete]')) {
             closeMenu();
@@ -376,37 +439,68 @@
             y,
             origin: { column: card.closest('[data-column]'), next: card.nextElementSibling },
             frame: null,
+            target: null,
         };
         moveGhost();
         drag.frame = requestAnimationFrame(autoScroll);
     };
 
     const moveGhost = () => {
-        drag.ghost.style.transform = `translate(${drag.x - drag.dx}px, ${drag.y - drag.dy}px) rotate(2deg)`;
+        drag.ghost.style.transform = `translate(${drag.x - drag.dx}px, ${drag.y - drag.dy}px) rotate(2deg) scale(1.03)`;
     };
 
-    const columnAt = (x) => columns().find((column) => {
-        const box = column.getBoundingClientRect();
-        return x >= box.left && x <= box.right;
-    });
+    // Nearest column, so the gaps between columns still count
+    const columnAt = (x) => {
+        let best = null;
+        let distance = Infinity;
+        columns().forEach((column) => {
+            const box = column.getBoundingClientRect();
+            const d = x < box.left ? box.left - x : x > box.right ? x - box.right : 0;
+            if (d < distance) { distance = d; best = column; }
+        });
+        return distance < 120 ? best : null;
+    };
+
+    // Other cards slide into their new place instead of jumping
+    const slide = (lists, change) => {
+        const cards = lists.flatMap((list) => Array.from(list.children)).filter((c) => c !== drag.card);
+        const first = new Map(cards.map((c) => [c, c.getBoundingClientRect().top]));
+        change();
+        cards.forEach((c) => {
+            const dy = first.get(c) - c.getBoundingClientRect().top;
+            if (!dy) return;
+            c.style.transition = 'none';
+            c.style.transform = `translateY(${dy}px)`;
+            requestAnimationFrame(() => {
+                c.style.transition = 'transform 180ms cubic-bezier(0.2, 0, 0, 1)';
+                c.style.transform = '';
+            });
+        });
+    };
+
+    // Midpoints come from the layout position, so a card still sliding does not flicker the target
+    const layoutMiddle = (card, list) => list.getBoundingClientRect().top + card.offsetTop - list.scrollTop + card.offsetHeight / 2;
+
+    const target = (column) => {
+        if (drag.target === column) return;
+        drag.target?.classList.remove('is-drop-target');
+        column?.classList.add('is-drop-target');
+        drag.target = column;
+    };
 
     const place = () => {
         const column = columnAt(drag.x);
+        target(column);
         if (!column) return;
         const list = listOf(column);
-        if (column.classList.contains('is-collapsed')) {
-            if (drag.card.parentNode !== list) list.appendChild(drag.card);
-            return;
+        const from = drag.card.parentNode;
+        let before = null;
+        if (!column.classList.contains('is-collapsed')) {
+            before = cardsOf(column).filter((c) => c !== drag.card && !c.classList.contains('hidden'))
+                .find((c) => drag.y < layoutMiddle(c, list)) ?? null;
         }
-        const before = cardsOf(column).filter((c) => c !== drag.card && !c.classList.contains('hidden')).find((c) => {
-            const box = c.getBoundingClientRect();
-            return drag.y < box.top + box.height / 2;
-        });
-        if (before) {
-            if (drag.card.nextElementSibling !== before) list.insertBefore(drag.card, before);
-        } else if (list.lastElementChild !== drag.card) {
-            list.appendChild(drag.card);
-        }
+        if (from === list && (before ? drag.card.nextElementSibling === before : list.lastElementChild === drag.card)) return;
+        slide(from === list ? [list] : [from, list], () => list.insertBefore(drag.card, before));
     };
 
     const autoScroll = () => {
@@ -431,9 +525,11 @@
         if (!drag) return;
         const { card, ghost, origin, frame } = drag;
         cancelAnimationFrame(frame);
+        target(null);
         ghost.remove();
         card.classList.remove('is-placeholder');
         card.style.height = '';
+        board.querySelectorAll('[data-card]').forEach((c) => { c.style.transition = ''; c.style.transform = ''; });
         document.body.classList.remove('is-dragging-card');
         drag = null;
 

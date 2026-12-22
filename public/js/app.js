@@ -27,6 +27,23 @@ document.querySelectorAll('[data-theme-choice]').forEach((input) => {
     input.addEventListener('change', () => applyTheme(input.value));
 });
 
+// Menus anchored to a button are nudged back inside the screen on narrow viewports
+const keepInView = (menu) => {
+    const margin = 8;
+    menu.style.left = '';
+    menu.style.right = '';
+    menu.style.maxWidth = `calc(100vw - ${margin * 2}px)`;
+    const box = menu.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    let shift = 0;
+    if (box.right > width - margin) shift = width - margin - box.right;
+    if (box.left + shift < margin) shift = margin - box.left;
+    if (shift) {
+        menu.style.left = `${Math.round(menu.offsetLeft + shift)}px`;
+        menu.style.right = 'auto';
+    }
+};
+
 // Dropdowns: a click outside (or on another trigger) closes the rest
 document.addEventListener('click', (event) => {
     const trigger = event.target.closest('[data-dropdown-trigger]');
@@ -37,6 +54,7 @@ document.addEventListener('click', (event) => {
         if (!menu) return;
         if (trigger && dropdown.contains(trigger)) {
             menu.classList.toggle('hidden');
+            if (!menu.classList.contains('hidden')) keepInView(menu);
         } else if (!(inside && dropdown.contains(inside))) {
             menu.classList.add('hidden');
         }
@@ -69,6 +87,7 @@ document.addEventListener('click', (event) => {
     if (opener) {
         const dialog = document.getElementById(opener.dataset.dialogOpen);
         dialog?.showModal();
+        dialog?.querySelectorAll('textarea[data-autosize]').forEach((textarea) => window.autosize?.(textarea));
         dialog?.querySelector('[autofocus]')?.focus();
         return;
     }

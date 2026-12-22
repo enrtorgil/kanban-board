@@ -55,7 +55,7 @@
     </div>
 
     <div data-board-filters class="mt-5 flex flex-wrap items-center gap-2">
-        <label class="relative w-full sm:w-56">
+        <label class="relative w-full sm:w-80">
             <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400">@include('partials.icon', ['name' => 'search'])</span>
             <input type="search" data-filter-search placeholder="{{ __('app.board.search') }}" aria-label="{{ __('app.board.search') }}"
                    class="w-full rounded-lg border-0 bg-white py-2 pl-9 pr-3 text-sm ring-1 ring-inset ring-neutral-300 placeholder:text-neutral-400 focus:ring-2 focus:ring-brand-500 dark:bg-white/5 dark:text-white dark:ring-white/10">
@@ -122,14 +122,25 @@
         </button>
     </div>
 
-    <div id="board" data-board data-project="{{ $project->id }}" data-move-url="{{ route('projects.board.move', $project) }}"
+    <nav data-board-jump aria-label="{{ __('app.board.jump') }}" class="board-jump relative -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:hidden">
+        @foreach ($project->statuses as $status)
+            <button type="button" data-jump="{{ $status->id }}" aria-current="false"
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-neutral-200/60 px-3 py-1.5 text-xs font-semibold text-neutral-600 transition dark:bg-white/5 dark:text-neutral-300">
+                <span class="size-2 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
+                <span class="max-w-32 truncate">{{ $status->name }}</span>
+                <span data-jump-count class="tabular-nums opacity-60">{{ $status->tasks->count() }}</span>
+            </button>
+        @endforeach
+    </nav>
+
+    <div id="board" data-board data-project="{{ $project->id }}" data-today="{{ today()->toDateString() }}" data-week-end="{{ today()->addDays(7)->toDateString() }}" data-move-url="{{ route('projects.board.move', $project) }}"
          data-store-url="{{ route('projects.tasks.store', $project) }}" data-task-url="{{ url('projects/'.$project->id.'/tasks') }}"
          data-delete-confirm="{{ __('app.tasks.delete_confirm') }}"
          class="board -mx-4 mt-4 flex items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         @foreach ($project->statuses as $status)
             <section data-column="{{ $status->id }}" data-wip="{{ $status->wip_limit }}" data-done="{{ $status->is_done ? 1 : 0 }}"
-                     class="board-column flex min-w-60 max-w-96 flex-1 basis-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
-                <header class="flex items-center gap-2 px-3 pb-2 pt-3">
+                     class="board-column flex min-w-54 max-w-96 flex-1 basis-0 flex-col rounded-xl bg-neutral-200/60 dark:bg-white/[0.04]" aria-label="{{ $status->name }}">
+                <header class="flex items-center gap-2 px-3 pb-1.5 pt-3">
                     <span class="size-2.5 shrink-0 rounded-full" style="background-color: {{ $status->color }}"></span>
                     <h2 class="column-name min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-neutral-300" title="{{ $status->description ?: $status->name }}">{{ $status->name }}</h2>
                     <span data-column-count class="column-count rounded-full bg-neutral-300/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
@@ -144,7 +155,7 @@
                     </button>
                 </header>
 
-                <div data-column-cards class="column-cards flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
+                <div data-column-cards class="column-cards relative flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2 pt-0.5">
                     @foreach ($status->tasks as $task)
                         @include('projects.partials.card', ['task' => $task])
                     @endforeach

@@ -24,7 +24,7 @@
         </a>
     </div>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="space-y-6">
             <form method="POST" action="{{ route('projects.update', $project) }}" class="{{ $ui::CARD }} flex flex-col gap-5 sm:p-6">
                 @csrf
@@ -50,7 +50,7 @@
 
                 <ul data-sortable data-url="{{ route('projects.statuses.reorder', $project) }}" data-saved-text="{{ __('app.statuses.reordered') }}" class="mt-4 space-y-2">
                     @foreach ($project->statuses as $status)
-                        <li data-sortable-item="{{ $status->id }}" class="sortable-row flex items-center gap-3 rounded-lg bg-neutral-50 px-3 py-2.5 ring-1 ring-neutral-200 dark:bg-white/[0.03] dark:ring-white/10">
+                        <li data-sortable-item="{{ $status->id }}" class="sortable-row flex cursor-grab items-center gap-3 rounded-lg bg-neutral-50 px-3 py-2.5 ring-1 ring-neutral-200 dark:bg-white/[0.03] dark:ring-white/10">
                             <span data-sortable-handle class="cursor-grab touch-none text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300" title="{{ __('app.common.drag') }}">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ \App\Support\Ui::ICONS['grip'] }}"/></svg>
                             </span>

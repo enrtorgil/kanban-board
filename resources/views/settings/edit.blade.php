@@ -13,7 +13,7 @@
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.settings.subtitle') }}</p>
     </div>
 
-    <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+    <div class="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div class="space-y-6">
             <section class="{{ $ui::CARD }} sm:p-6">
                 <h2 class="text-base font-semibold text-neutral-900 dark:text-white">{{ __('app.settings.theme') }}</h2>

@@ -20,7 +20,7 @@
             ]) }}
         </p>
 
-        <div class="mt-6 grid items-start gap-6 lg:grid-cols-5">
+        <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
             <div class="space-y-6 lg:col-span-3">
                 <section class="{{ $ui::PANEL }}">
                     <h2 class="border-b border-neutral-100 px-5 py-3.5 text-base font-semibold text-neutral-900 dark:border-white/5 dark:text-white">{{ __('app.summary.due_soon') }}</h2>

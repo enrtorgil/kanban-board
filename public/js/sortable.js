@@ -1,12 +1,14 @@
-// Lists reordered by [data-sortable-handle]; the new order is sent as { order: [ids] } to data-url
+// Lists reordered by dragging a row (with the mouse) or its [data-sortable-handle]; the new order is sent as { order: [ids] } to data-url
 document.querySelectorAll('[data-sortable]').forEach((list) => {
     const items = () => Array.from(list.querySelectorAll('[data-sortable-item]'));
     let drag = null;
 
     list.addEventListener('pointerdown', (event) => {
-        const handle = event.target.closest('[data-sortable-handle]');
-        if (!handle || event.button > 0) return;
-        const row = handle.closest('[data-sortable-item]');
+        const row = event.target.closest('[data-sortable-item]');
+        const onHandle = event.target.closest('[data-sortable-handle]');
+        if (!row || event.button > 0 || event.target.closest('button, a, input')) return;
+        if (!onHandle && event.pointerType !== 'mouse') return;
+        const handle = onHandle ?? row;
 
         event.preventDefault();
         handle.setPointerCapture(event.pointerId);

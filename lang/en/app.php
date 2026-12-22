@@ -194,6 +194,7 @@ return [
 
     'board' => [
         'search' => 'Search this board',
+        'jump' => 'Go to column',
         'clear_filters' => 'Clear filters',
         'no_matches' => 'No tasks match these filters.',
         'collapse' => 'Collapse or expand column',
