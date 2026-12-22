@@ -43,14 +43,24 @@ document.addEventListener('click', (event) => {
     });
 });
 
-// Alerts bell: opening it marks the current alerts as seen
-document.querySelectorAll('[data-alerts] [data-dropdown-trigger]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-        const badges = [...document.querySelectorAll('[data-alerts-badge]')];
-        if (badges.every((badge) => badge.hidden)) return;
-        badges.forEach((badge) => { badge.hidden = true; });
-        window.api('POST', trigger.closest('[data-alerts]').dataset.seenUrl).catch(() => {});
-    });
+// Silence one alert or all of them; both copies of the bell (mobile and desktop) follow
+document.addEventListener('click', (event) => {
+    const one = event.target.closest('[data-alert-dismiss]');
+    const all = event.target.closest('[data-alerts-dismiss-all]');
+    if (!one && !all) return;
+    const root = event.target.closest('[data-alerts]');
+    const key = one ? one.dataset.alertDismiss : null;
+    window.api('POST', root.dataset.dismissUrl, { key }).then(({ count }) => {
+        document.querySelectorAll('[data-alerts]').forEach((box) => {
+            box.querySelectorAll('[data-alert]').forEach((row) => { if (key === null || row.dataset.alert === key) row.remove(); });
+            box.querySelector('[data-alerts-empty]').hidden = count > 0;
+            box.querySelector('[data-alerts-dismiss-all]').hidden = count === 0;
+            box.querySelector('[data-alerts-count]').textContent = count === 0 ? '' : (count === 1 ? box.dataset.countOne : box.dataset.countMany.replace('#', count));
+            const badge = box.querySelector('[data-alerts-badge]');
+            badge.hidden = count === 0;
+            badge.textContent = count > 9 ? '9+' : String(count);
+        });
+    }).catch(() => {});
 });
 
 // Dialogs by id: <button data-dialog-open="id">, and data-dialog-close inside

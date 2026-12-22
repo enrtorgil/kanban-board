@@ -19,7 +19,8 @@ return new class extends Migration
             $table->string('locale', 5)->nullable();
             $table->string('palette', 20)->nullable();
             $table->json('nav_order')->nullable();
-            $table->json('seen_alerts')->nullable();
+            $table->json('dismissed_alerts')->nullable();
+            $table->string('photo')->nullable();
             $table->timestamp('last_seen_at')->nullable();
             $table->rememberToken();
             $table->timestamps();

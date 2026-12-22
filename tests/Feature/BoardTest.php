@@ -130,16 +130,18 @@ class BoardTest extends TestCase
             ->assertViewHas('project', fn (Project $project) => $project->is($this->project));
     }
 
-    public function test_alerts_point_to_due_tasks_until_they_are_seen(): void
+    public function test_alerts_point_to_due_tasks_until_they_are_silenced(): void
     {
         $task = Task::factory()->in($this->project)->create(['due_on' => today()->subDay()]);
 
         $alerts = Alerts::for($this->user);
         $this->assertSame(['overdue'], $alerts->pluck('kind')->all());
         $this->assertStringEndsWith("/projects/{$this->project->id}/tasks/{$task->number}", $alerts->first()['url']);
-        $this->assertSame(1, Alerts::unseen($this->user, $alerts));
 
-        $this->actingAs($this->user)->postJson('/alerts/seen')->assertOk();
-        $this->assertSame(0, Alerts::unseen($this->user->refresh(), Alerts::for($this->user)));
+        $this->actingAs($this->user)->postJson('/alerts/dismiss', ['key' => $alerts->first()['key']])->assertJson(['count' => 0]);
+        $this->assertTrue(Alerts::for($this->user->refresh())->isEmpty());
+
+        $task->update(['due_on' => today()->subDays(2)]);
+        $this->assertCount(1, Alerts::for($this->user->refresh()));
     }
 }

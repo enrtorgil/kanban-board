@@ -90,6 +90,7 @@ return [
 
     'guest' => [
         'name' => 'Invitado',
+        'short' => 'Invitado',
         'session' => 'Sesión de invitado',
         'banner' => 'Se borra al cerrar sesión o tras :hours horas sin actividad.',
         'banner_export' => 'Exportar JSON',
@@ -109,6 +110,8 @@ return [
         'title' => 'Avisos',
         'count' => '{1} 1 aviso|[2,*] :count avisos',
         'empty' => 'Todo al día: nada requiere tu atención.',
+        'dismiss' => 'Silenciar',
+        'dismiss_all' => 'Silenciar todos',
         'view_summary' => 'Ver resumen',
         'overdue' => 'vencida desde el :date',
         'today' => 'vence hoy',

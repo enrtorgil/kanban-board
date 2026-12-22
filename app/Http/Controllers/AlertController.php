@@ -8,10 +8,11 @@ use Illuminate\Http\Request;
 
 class AlertController extends Controller
 {
-    public function seen(Request $request): JsonResponse
+    public function dismiss(Request $request): JsonResponse
     {
-        Alerts::markSeen($request->user());
+        $request->validate(['key' => ['nullable', 'string', 'max:100']]);
+        Alerts::dismiss($request->user(), $request->input('key'));
 
-        return response()->json(['ok' => true]);
+        return response()->json(['count' => Alerts::for($request->user())->count()]);
     }
 }

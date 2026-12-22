@@ -47,7 +47,7 @@ Route::middleware(['auth', 'throttle:mutations'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', HomeController::class)->name('dashboard');
     Route::get('/summary', SummaryController::class)->name('summary');
-    Route::post('/alerts/seen', [AlertController::class, 'seen'])->name('alerts.seen');
+    Route::post('/alerts/dismiss', [AlertController::class, 'dismiss'])->name('alerts.dismiss');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -7,7 +7,7 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
-/** Deadlines and WIP limits worth a look, computed on the fly; the user stores which ones they saw. */
+/** Deadlines and WIP limits worth a look, computed on the fly; the user stores which ones they silenced. */
 class Alerts
 {
     /**
@@ -15,7 +15,17 @@ class Alerts
      */
     public static function for(User $user): Collection
     {
-        $projects = $user->projects()->active()->pluck('id');
+        $dismissed = $user->dismissed_alerts ?? [];
+
+        return self::all($user)->reject(fn (array $alert) => in_array($alert['key'], $dismissed, true))->values();
+    }
+
+    /**
+     * @return Collection<int, array{key: string, kind: string, title: string, meta: string, url: string}>
+     */
+    private static function all(User $user): Collection
+    {
+        $projects = $user->projects()->active()->pluck('projects.id');
 
         if ($projects->isEmpty()) {
             return collect();
@@ -64,18 +74,14 @@ class Alerts
         return $tasks->concat($columns)->values();
     }
 
-    /**
-     * @param  Collection<int, array{key: string}>  $alerts
-     */
-    public static function unseen(User $user, Collection $alerts): int
+    /** Silences one alert, or all of them; an alert comes back once its date or count changes. */
+    public static function dismiss(User $user, ?string $key = null): void
     {
-        $seen = $user->seen_alerts ?? [];
+        $current = self::all($user)->pluck('key');
+        $dismissed = $current->intersect($user->dismissed_alerts ?? [])
+            ->concat($key === null ? $current : $current->intersect([$key]))
+            ->unique()->values()->all();
 
-        return $alerts->reject(fn (array $alert) => in_array($alert['key'], $seen, true))->count();
-    }
-
-    public static function markSeen(User $user): void
-    {
-        $user->forceFill(['seen_alerts' => self::for($user)->pluck('key')->all()])->save();
+        $user->forceFill(['dismissed_alerts' => $dismissed])->save();
     }
 }

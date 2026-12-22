@@ -76,11 +76,7 @@
 
     <div class="lg:hidden">@include('partials.lang-list')</div>
 
-    @if ($user->is_guest)
-        @include('partials.guest-banner')
-    @endif
-
-    <div class="border-t border-neutral-200 p-4 dark:border-white/5">
+    <div class="sidebar-user border-t border-neutral-200 p-4 dark:border-white/5">
         <div class="relative" data-dropdown>
             <div data-dropdown-menu
                  class="absolute bottom-full left-0 z-10 mb-2 hidden w-full overflow-hidden rounded-xl border border-neutral-200 bg-white py-1 shadow-xl shadow-neutral-950/10 dark:border-white/10 dark:bg-neutral-900 dark:shadow-black/50">
@@ -129,6 +125,9 @@
         <a href="{{ route('dashboard') }}" class="focus:outline-none">@include('partials.logo')</a>
     </div>
     <div class="flex items-center gap-1">
+        @if ($user->is_guest)
+            @include('partials.guest-banner')
+        @endif
         @include('partials.alerts')
         @include('partials.theme-toggle')
     </div>
@@ -138,6 +137,9 @@
     <div class="mx-auto hidden max-w-[1720px] items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:flex lg:px-8">
         <div class="min-w-0">@yield('breadcrumb')</div>
         <div class="flex shrink-0 items-center gap-2">
+            @if ($user->is_guest)
+                @include('partials.guest-banner')
+            @endif
             @include('partials.alerts')
             @include('partials.theme-toggle')
             @include('partials.lang-dropdown')

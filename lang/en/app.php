@@ -90,6 +90,7 @@ return [
 
     'guest' => [
         'name' => 'Guest',
+        'short' => 'Guest',
         'session' => 'Guest session',
         'banner' => 'It is deleted when you log out or after :hours hours without activity.',
         'banner_export' => 'Export JSON',
@@ -109,6 +110,8 @@ return [
         'title' => 'Alerts',
         'count' => '{1} 1 alert|[2,*] :count alerts',
         'empty' => 'All caught up: nothing needs your attention.',
+        'dismiss' => 'Silence',
+        'dismiss_all' => 'Silence all',
         'view_summary' => 'Open summary',
         'overdue' => 'overdue since :date',
         'today' => 'due today',
