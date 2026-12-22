@@ -45,6 +45,14 @@ Open-source kanban board. Plan projects in columns, track every task and keep yo
 - Admin panel to manage users and turn registration and guest access on or off
 - No external requests: fonts and assets are served locally
 
+## Support
+
+If KanbanBoard is useful to you, you can support its development on **[GitHub Sponsors](https://github.com/sponsors/enrtorgil)**.
+
+## License
+
+Released under the [GNU Affero General Public License v3.0](LICENSE). You can use, study and change it; if you share a modified version, or run one for others over a network, its source code has to be published under the same license.
+
 ---
 
 <div align="center">
