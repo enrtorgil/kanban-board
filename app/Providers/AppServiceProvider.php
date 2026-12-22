@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Demo;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class AppServiceProvider extends ServiceProvider
         $production = $this->app->isProduction();
 
         Model::shouldBeStrict(! $production);
-        DB::prohibitDestructiveCommands($production);
+        DB::prohibitDestructiveCommands($production && ! Demo::enabled());
 
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
