@@ -15,7 +15,6 @@ class PhotoTest extends TestCase
 
     public function test_a_photo_is_stored_as_a_square_served_to_its_owner_and_removed(): void
     {
-        Storage::fake('local');
         $user = User::factory()->create();
         $contact = $user->contacts()->create(['name' => 'Ada', 'color' => '#6366f1']);
 
@@ -39,7 +38,6 @@ class PhotoTest extends TestCase
 
     public function test_users_set_their_own_picture(): void
     {
-        Storage::fake('local');
         $user = User::factory()->create();
 
         $this->actingAs($user)->post('/profile/photo', ['photo' => UploadedFile::fake()->image('me.png', 400, 400)])->assertSessionHasNoErrors();
@@ -56,7 +54,6 @@ class PhotoTest extends TestCase
 
     public function test_photos_travel_in_the_export(): void
     {
-        Storage::fake('local');
         $owner = User::factory()->create();
         $project = SampleProject::create($owner);
         $contact = $owner->contacts()->firstOrFail();

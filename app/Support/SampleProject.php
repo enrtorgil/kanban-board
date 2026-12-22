@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\Transfer\ProjectExporter;
 use App\Support\Transfer\ProjectImporter;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /** Demo boards, written in the export format and loaded through the importer. */
 class SampleProject
@@ -98,8 +99,25 @@ class SampleProject
         return [
             'format' => ProjectExporter::FORMAT,
             'version' => ProjectExporter::VERSION,
-            'projects' => $all ? [$web, ...self::extra($day, $s)] : [$web],
+            'projects' => array_map(self::withPhotos(...), $all ? [$web, ...self::extra($day, $s)] : [$web]),
         ];
+    }
+
+    /**
+     * Contacts get the stock portrait in resources/sample named after their first name (Unsplash license).
+     *
+     * @param  array<string, mixed>  $project
+     * @return array<string, mixed>
+     */
+    private static function withPhotos(array $project): array
+    {
+        $project['contacts'] = array_map(function (array $contact) {
+            $file = resource_path('sample/'.Str::lower(Str::before($contact['name'], ' ')).'.webp');
+
+            return is_file($file) ? $contact + ['photo' => 'data:image/webp;base64,'.base64_encode((string) file_get_contents($file))] : $contact;
+        }, $project['contacts']);
+
+        return $project;
     }
 
     /**
