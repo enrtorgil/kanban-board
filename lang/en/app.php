@@ -549,8 +549,7 @@ return [
 
     'demo' => [
         'banner' => 'Demo: data resets every night.',
-        'title' => 'Try the demo',
-        'hint' => 'Enter as a guest, no sign-up needed: you get three sample projects to play with.',
+        'hint' => 'There are no accounts in the demo: enter as a guest and get three sample projects to play with.',
         'instance_locked' => 'Installation settings are locked in the demo.',
     ],
 

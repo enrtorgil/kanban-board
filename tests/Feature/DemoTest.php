@@ -24,7 +24,7 @@ class DemoTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->assertSame(0, User::count());
 
-        $this->get('/login')->assertOk()->assertSee(__('app.demo.title'))->assertDontSee('name="password"', false);
+        $this->get('/login')->assertOk()->assertSee(__('app.demo.hint'));
         $this->get('/register')->assertNotFound();
 
         $this->post('/guest')->assertRedirect('/dashboard');

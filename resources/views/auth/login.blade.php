@@ -3,35 +3,27 @@
 @section('title', __('app.auth.title_login'))
 
 @php($ui = \App\Support\Ui::class)
-@php($guests = \App\Models\Setting::enabled('allow_guests'))
+@php($demo = \App\Support\Demo::enabled())
+@php($guests = $demo || \App\Models\Setting::enabled('allow_guests'))
 @php($registration = \App\Http\Controllers\Auth\RegisterController::open())
 
 @section('form')
-    @if (\App\Support\Demo::enabled())
-        <h2 class="text-xl font-semibold text-neutral-900 dark:text-white">{{ __('app.demo.title') }}</h2>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.demo.hint') }}</p>
+    <h2 class="text-xl font-semibold text-neutral-900 dark:text-white">{{ __('app.auth.title_login') }}</h2>
+    <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ $demo ? __('app.demo.hint') : __('app.auth.login_hint') }}</p>
 
-        <form method="POST" action="{{ route('guest.start') }}" class="mt-6">
-            @csrf
-            <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">
-                @include('partials.icon', ['name' => 'sparkles'])
-                {{ __('app.auth.guest_button') }}
-            </button>
-        </form>
-    @else
-        <h2 class="text-xl font-semibold text-neutral-900 dark:text-white">{{ __('app.auth.title_login') }}</h2>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">{{ __('app.auth.login_hint') }}</p>
-
-        <form method="POST" action="{{ route('login.attempt') }}" class="mt-6 flex flex-col gap-4">
-            @csrf
+    <form method="POST" action="{{ route('login.attempt') }}" class="mt-6">
+        @csrf
+        <fieldset @disabled($demo) class="flex flex-col gap-4 disabled:opacity-60">
             <div>
                 <label for="email" class="{{ $ui::LABEL }}">{{ __('app.auth.email') }}</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="{{ $ui::INPUT }} py-2.5">
+                <input id="email" name="email" type="email" value="{{ old('email') }}" required @if (! $demo) autofocus @endif autocomplete="username" class="{{ $ui::INPUT }} py-2.5">
             </div>
             <div>
                 <div class="flex items-center justify-between">
                     <label for="password" class="{{ $ui::LABEL }}">{{ __('app.auth.password') }}</label>
-                    <a href="{{ route('password.request') }}" class="mb-1.5 text-xs font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.forgot') }}</a>
+                    @unless ($demo)
+                        <a href="{{ route('password.request') }}" class="mb-1.5 text-xs font-medium text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.forgot') }}</a>
+                    @endunless
                 </div>
                 <div class="relative">
                     <input id="password" name="password" type="password" required autocomplete="current-password" class="{{ $ui::INPUT }} py-2.5 pr-11">
@@ -42,29 +34,29 @@
                 <input type="checkbox" name="remember" value="1" class="size-4 rounded accent-brand-600">
                 {{ __('app.auth.remember') }}
             </label>
-            <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5">{{ __('app.auth.login') }}</button>
+            <button type="submit" class="{{ $ui::BTN_PRIMARY }} w-full py-2.5 disabled:cursor-not-allowed">{{ __('app.auth.login') }}</button>
+        </fieldset>
+    </form>
+
+    @if ($guests)
+        <div class="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
+            <span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>{{ __('app.auth.or') }}<span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>
+        </div>
+
+        <form method="POST" action="{{ route('guest.start') }}">
+            @csrf
+            <button type="submit" class="{{ $demo ? $ui::BTN_PRIMARY : $ui::BTN_SECONDARY }} w-full py-2.5">
+                @include('partials.icon', ['name' => 'sparkles'])
+                {{ __('app.auth.guest_button') }}
+            </button>
         </form>
+        <p class="mt-2 text-center text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.auth.guest_hint') }}</p>
+    @endif
 
-        @if ($guests)
-            <div class="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-neutral-400 dark:text-neutral-500">
-                <span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>{{ __('app.auth.or') }}<span class="h-px flex-1 bg-neutral-200 dark:bg-white/10"></span>
-            </div>
-
-            <form method="POST" action="{{ route('guest.start') }}">
-                @csrf
-                <button type="submit" class="{{ $ui::BTN_SECONDARY }} w-full py-2.5">
-                    @include('partials.icon', ['name' => 'sparkles'])
-                    {{ __('app.auth.guest_button') }}
-                </button>
-            </form>
-            <p class="mt-2 text-center text-xs text-neutral-500 dark:text-neutral-400">{{ __('app.auth.guest_hint') }}</p>
-        @endif
-
-        @if ($registration)
-            <p class="mt-auto pt-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
-                {{ __('app.auth.no_account') }}
-                <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.register_link') }}</a>
-            </p>
-        @endif
+    @if ($registration)
+        <p class="mt-auto pt-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+            {{ __('app.auth.no_account') }}
+            <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:text-brand-500 dark:text-brand-400">{{ __('app.auth.register_link') }}</a>
+        </p>
     @endif
 @endsection

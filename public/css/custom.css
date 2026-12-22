@@ -569,7 +569,7 @@ th[aria-sort] [data-datatable-sort] {
 }
 
 .board-column {
-    max-height: max(22rem, calc(100dvh - var(--board-top, 16rem) - 1.25rem));
+    max-height: max(22rem, calc(100dvh - var(--board-top, 16rem) - 2.5rem));
 }
 
 .column-cards {

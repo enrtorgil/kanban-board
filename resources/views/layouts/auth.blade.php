@@ -4,7 +4,7 @@
     @include('partials.head')
 </head>
 
-<body class="min-h-screen bg-brand-100 text-neutral-800 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+<body class="flex min-h-dvh flex-col bg-brand-100 text-neutral-800 antialiased dark:bg-neutral-950 dark:text-neutral-100">
 
 @include('partials.demo-banner')
 
@@ -13,7 +13,7 @@
     <div class="absolute inset-y-0 right-0 w-1/2 bg-brand-500 dark:bg-brand-950"></div>
 </div>
 
-<div class="relative flex min-h-screen items-center justify-center p-4 sm:p-6 lg:p-10">
+<div class="relative flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-10">
     <div class="w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl shadow-brand-950/30 ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/10">
 
         <div class="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-4 dark:border-white/5 sm:px-8">

@@ -549,8 +549,7 @@ return [
 
     'demo' => [
         'banner' => 'Demo: los datos se reinician cada noche.',
-        'title' => 'Prueba la demo',
-        'hint' => 'Entra como invitado, sin registrarte: tendrás tres proyectos de ejemplo para tocar lo que quieras.',
+        'hint' => 'En la demo no hay cuentas: entra como invitado y tendrás tres proyectos de ejemplo para tocar lo que quieras.',
         'instance_locked' => 'En la demo los ajustes de la instalación están bloqueados.',
     ],
 
