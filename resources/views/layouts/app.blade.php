@@ -19,15 +19,19 @@
 <aside id="sidebar"
        class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col border-r border-neutral-200 bg-white transition-transform duration-200 dark:border-white/5 dark:bg-neutral-950 lg:translate-x-0">
 
-    <div class="flex h-16 shrink-0 items-center justify-between px-5">
-        <a href="{{ route('dashboard') }}" class="focus:outline-none">@include('partials.logo')</a>
+    <div class="sidebar-head flex h-16 shrink-0 items-center justify-between px-5">
+        <a href="{{ route('dashboard') }}" class="sidebar-logo focus:outline-none">@include('partials.logo')</a>
+        <button type="button" data-sidebar-mini aria-label="{{ __('app.nav.fold') }}" title="{{ __('app.nav.fold') }}"
+                class="hidden rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white lg:inline-grid">
+            @include('partials.icon', ['name' => 'm18.75 19.5-7.5-7.5 7.5-7.5m-6 15L5.25 12l7.5-7.5', 'class' => 'sidebar-mini-icon size-4.5 transition-transform duration-200', 'stroke' => 2])
+        </button>
         <button type="button" data-sidebar-toggle aria-label="{{ __('app.nav.close_menu') }}"
                 class="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white lg:hidden">
             @include('partials.icon', ['name' => 'x', 'class' => 'size-5'])
         </button>
     </div>
 
-    <div class="px-4 pb-2 pt-1">
+    <div class="sidebar-search px-4 pb-2 pt-1">
         <label class="relative block">
             <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400">
                 @include('partials.icon', ['name' => 'search'])
@@ -42,9 +46,11 @@
          class="flex-1 space-y-6 overflow-y-auto px-4 py-4">
         @foreach ($navSections as $section)
             <div data-nav-section="{{ $section['key'] }}">
-                <p class="px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">{{ $section['label'] }}</p>
+                @if ($section['label'] !== '')
+                    <p class="nav-heading px-2 pb-2 text-[11px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">{{ $section['label'] }}</p>
+                @endif
                 @foreach ($section['items'] as $item)
-                    <a href="{{ route($item['route']) }}" data-nav-item="{{ $item['key'] }}" data-nav-name="{{ Str::lower($item['label'].' '.$section['label']) }}"
+                    <a href="{{ route($item['route']) }}" data-nav-item="{{ $item['key'] }}" data-nav-name="{{ Str::lower(trim($item['label'].' '.$section['label'])) }}" title="{{ $item['label'] }}"
                        class="nav-row flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition {{ request()->routeIs($item['match'])
                             ? 'bg-brand-500/10 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
                             : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-white' }}">
@@ -54,7 +60,7 @@
                         <svg class="nav-icon size-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $item['icon'] }}"/>
                         </svg>
-                        <span class="min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
+                        <span class="nav-label min-w-0 flex-1 truncate">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
             </div>
@@ -108,7 +114,7 @@
                     <span class="block truncate text-sm font-medium text-neutral-900 dark:text-white">{{ $user->name }}</span>
                     <span class="block truncate text-xs text-neutral-500 dark:text-neutral-400">{{ $user->is_guest ? __('app.guest.session') : $user->email }}</span>
                 </span>
-                <svg class="size-4 shrink-0 text-neutral-500 dark:text-neutral-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                <svg class="sidebar-user-text size-4 shrink-0 text-neutral-500 dark:text-neutral-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 15 3.75 3.75L15.75 15m-7.5-6L12 5.25 15.75 9"/>
                 </svg>
             </button>

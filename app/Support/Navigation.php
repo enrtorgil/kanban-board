@@ -8,10 +8,13 @@ use App\Models\User;
 class Navigation
 {
     public const SECTIONS = [
-        'general' => ['dashboard', 'summary'],
-        'workspace' => ['projects', 'contacts'],
+        'general' => ['dashboard'],
+        'workspace' => ['projects', 'summary', 'contacts'],
         'settings' => ['settings', 'users'],
     ];
+
+    /** Sections shown without a heading. */
+    public const UNTITLED = ['general'];
 
     /** @var array<string, array<string, mixed>> */
     public const ITEMS = [
@@ -65,7 +68,7 @@ class Navigation
 
             $sections[] = [
                 'key' => $section,
-                'label' => __('app.nav.section_'.$section),
+                'label' => in_array($section, self::UNTITLED, true) ? '' : __('app.nav.section_'.$section),
                 'items' => array_map(fn (string $key) => self::ITEMS[$key] + [
                     'key' => $key,
                     'label' => __('app.nav.'.$key),

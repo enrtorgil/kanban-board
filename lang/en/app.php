@@ -23,10 +23,9 @@ return [
     ],
 
     'nav' => [
-        'section_general' => 'General',
         'section_workspace' => 'Workspace',
         'section_settings' => 'Settings',
-        'dashboard' => 'Home',
+        'dashboard' => 'Dashboard',
         'summary' => 'Summary',
         'projects' => 'Projects',
         'contacts' => 'Contacts',
@@ -35,6 +34,7 @@ return [
         'profile' => 'My profile',
         'logout' => 'Log out',
         'menu' => 'Open menu',
+        'fold' => 'Fold or unfold the menu',
         'close_menu' => 'Close menu',
         'search' => 'Search the menu...',
         'reorder' => 'Reorder menu',
@@ -135,10 +135,10 @@ return [
     ],
 
     'projects' => [
-        'subtitle' => 'Each project has its own board, columns and labels.',
-        'favorite' => 'Mark as favorite: it opens on Home',
+        'subtitle' => 'Each project has its own board, columns and labels. The favorite (★) is the one the Dashboard opens.',
+        'favorite' => 'Mark as favorite: it opens on the Dashboard',
         'unfavorite' => 'Remove from favorites',
-        'favorited' => ':name opens on Home now.',
+        'favorited' => ':name opens on the Dashboard now.',
         'unfavorited' => ':name is no longer your favorite.',
         'new' => 'New project',
         'new_hint' => 'Give it a name and a key: task numbers will look like KEY-1.',

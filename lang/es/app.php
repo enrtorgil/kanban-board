@@ -23,10 +23,9 @@ return [
     ],
 
     'nav' => [
-        'section_general' => 'General',
         'section_workspace' => 'Espacio de trabajo',
         'section_settings' => 'Configuración',
-        'dashboard' => 'Inicio',
+        'dashboard' => 'Panel',
         'summary' => 'Resumen',
         'projects' => 'Proyectos',
         'contacts' => 'Contactos',
@@ -35,6 +34,7 @@ return [
         'profile' => 'Mi perfil',
         'logout' => 'Cerrar sesión',
         'menu' => 'Abrir menú',
+        'fold' => 'Plegar o desplegar el menú',
         'close_menu' => 'Cerrar menú',
         'search' => 'Buscar en el menú...',
         'reorder' => 'Ordenar menú',
@@ -135,10 +135,10 @@ return [
     ],
 
     'projects' => [
-        'subtitle' => 'Cada proyecto tiene su tablero, columnas y etiquetas.',
-        'favorite' => 'Marcar como favorito: se abre en Inicio',
+        'subtitle' => 'Cada proyecto tiene su tablero, columnas y etiquetas. El favorito (★) es el que se abre en el Panel.',
+        'favorite' => 'Marcar como favorito: se abre en el Panel',
         'unfavorite' => 'Quitar de favoritos',
-        'favorited' => ':name se abre ahora en Inicio.',
+        'favorited' => ':name se abre ahora en el Panel.',
         'unfavorited' => ':name ya no es tu favorito.',
         'new' => 'Nuevo proyecto',
         'new_hint' => 'Dale un nombre y una clave: las tareas se numerarán como CLAVE-1.',

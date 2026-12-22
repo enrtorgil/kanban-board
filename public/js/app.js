@@ -118,6 +118,26 @@ document.addEventListener('click', (event) => {
     toggle.querySelector('[data-eye-closed]')?.classList.toggle('hidden', !visible);
 });
 
+// Sidebar folded to icons on large screens, remembered in this browser. The board measures again once the width settles.
+(function () {
+    const shell = document.querySelector('.app-shell');
+    const setMini = (mini) => {
+        document.documentElement.classList.toggle('sidebar-mini', mini);
+        localStorage.setItem('sidebar', mini ? 'mini' : 'full');
+        let done = false;
+        const settle = () => {
+            if (done) return;
+            done = true;
+            window.dispatchEvent(new Event('resize'));
+        };
+        shell?.addEventListener('transitionend', (e) => { if (e.propertyName === 'padding-left') settle(); }, { once: true });
+        setTimeout(settle, 300);
+    };
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-sidebar-mini]')) setMini(!document.documentElement.classList.contains('sidebar-mini'));
+    });
+})();
+
 // Sidebar filter: hides items and empty sections
 document.addEventListener('input', (event) => {
     const filter = event.target.closest('[data-nav-filter]');
